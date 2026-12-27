@@ -1,0 +1,58 @@
+name: Update supplier XML feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    paths:
+      - ".github/workflows/update-feed.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-supplier-feed
+  cancel-in-progress: false
+
+jobs:
+  update-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download and validate supplier feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://abertime.com.ua/xml/customer_24036_verdewatch.xml" \
+            --output /tmp/feed.xml
+
+          test -s /tmp/feed.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          path = Path("/tmp/feed.xml")
+          root = ET.parse(path).getroot()
+          items = root.findall(".//offer") or root.findall(".//item")
+          if not items:
+              raise SystemExit("Feed validation failed: no offer/item elements found")
+          print(f"Validated XML: {len(items)} products")
+          PY
+
+      - name: Publish feed to repository
+        run: |
+          set -euo pipefail
+          mv /tmp/feed.xml feed.xml
+          git config user.name "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add feed.xml
+          if git diff --cached --quiet; then
+            echo "Feed is unchanged"
+          else
+            git commit -m "Update supplier XML feed"
+            git push
+          fi
