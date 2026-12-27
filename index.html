@@ -5,6 +5,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verde Watch — каталог годинників</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#062b1b">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff;--soft:#f3f5f4;--ink:#111a16;--mute:#68736d;--line:#e2e7e4;--green:#17513b;--on:#fff}
@@ -206,9 +208,32 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
  .bar select{flex:1 1 0;width:calc(50% - 5px)}
 }
 
+
+/* Verde Watch branded loading experience */
+#vw-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#062b1b;color:#f7f8f5;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#vw-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.vw-loader-inner{width:min(78vw,420px);display:grid;justify-items:center;gap:28px}
+.vw-loader-logo{display:block;width:100%;height:auto;overflow:visible}
+.vw-loader-track{width: min(180px,48vw);height:2px;background:rgba(255,255,255,.2);overflow:hidden;border-radius:5px}
+.vw-loader-track:after{content:"";display:block;width:42%;height:100%;background:#fff;border-radius:5px;animation:vw-loading 1.15s ease-in-out infinite}
+.vw-loader-caption{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+@keyframes vw-loading{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+.catalog-skeleton{height:340px;border-radius:16px;background:linear-gradient(100deg,#eef1ef 25%,#f8faf8 38%,#eef1ef 55%);background-size:220% 100%;animation:vw-shimmer 1.25s linear infinite}
+@keyframes vw-shimmer{to{background-position-x:-220%}}
+@media(max-width:560px){.catalog-skeleton{height:245px}}
+@media(prefers-reduced-motion:reduce){#vw-loader,.catalog-skeleton{transition:none;animation:none}.vw-loader-track:after{animation:none;width:100%}}
 </style>
 </head>
 <body>
+<div id="vw-loader" aria-label="Verde Watch — завантаження">
+ <div class="vw-loader-inner">
+  <svg class="vw-loader-logo" viewBox="0 0 1000 260" role="img" aria-label="VERDE WATCH">
+   <text x="500" y="142" text-anchor="middle" fill="#f7f8f5" font-family="Arial Black,Arial,sans-serif" font-size="170" font-weight="900" letter-spacing="-5">VERDE</text>
+   <text x="500" y="225" text-anchor="middle" fill="#f7f8f5" font-family="Arial,sans-serif" font-size="48" font-weight="600" letter-spacing="36">WATCH</text>
+  </svg>
+  <div class="vw-loader-track"></div><div class="vw-loader-caption">Час обрати своє</div>
+ </div>
+</div>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -216,6 +241,9 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 <script type="text/babel">
 const {useState,useEffect,useMemo,useRef}=React;
 const FEED="feed.xml";
+const hideBrandLoader=()=>document.getElementById("vw-loader")?.classList.add("is-hidden");
+window.addEventListener("load",()=>setTimeout(hideBrandLoader,900),{once:true});
+setTimeout(hideBrandLoader,4500);
 const isCasio=p=>/casio/i.test(p.brand+" "+p.name);
 const warranty=p=>isCasio(p)?"24 місяці":"12 місяців";
 // Вставте посилання на свої сторінки
@@ -373,7 +401,7 @@ function App(){
   const add=p=>{setCart(c=>c.some(x=>x.code===p.code)?c:[...c,{code:p.code,name:p.name,price:p.price,images:p.images,qty:1,brand:p.brand}]);setOpen(null);setShowCart(true)};
   const setQty=(code,q)=>setCart(c=>q<1?c.filter(x=>x.code!==code):c.map(x=>x.code===code?{...x,qty:q}:x));
   const load=text=>{const list=parse(text); if(list.length){setItems(list)}};
-  useEffect(()=>{fetch(FEED).then(r=>r.ok?r.text():Promise.reject()).then(load).catch(()=>{})},[]);
+  useEffect(()=>{fetch(FEED).then(r=>r.ok?r.text():Promise.reject()).then(load).catch(()=>{}).finally(()=>setTimeout(hideBrandLoader,350))},[]);
   const set=(k,v)=>{setF({...f,[k]:v});setLimit(24)};
   const list=useMemo(()=>{
     const q=f.q.toLowerCase();
