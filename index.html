@@ -59,6 +59,62 @@ h2.title{font-size:clamp(24px,3vw,34px);margin:72px 0 28px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .notice{text-align:center;background:var(--green);color:var(--on);font-weight:700;border-radius:0 0 12px 12px;padding:9px 12px}
 .social{display:flex;gap:24px;flex-wrap:wrap}.social a{color:var(--green);font-weight:700}
+
+/* Product detail modal: responsive layout and comfortable image viewing */
+dialog.product-dialog{width:min(1120px,96vw);max-width:1120px;max-height:min(92dvh,900px);padding:0;overflow:auto;border:1px solid var(--line);border-radius:22px;overscroll-behavior:contain}
+dialog.product-dialog::backdrop{background:rgba(5,12,9,.68);backdrop-filter:blur(3px)}
+.modal-close{position:sticky;top:14px;float:right;z-index:5;width:42px;height:42px;padding:0;margin:14px 14px -56px 0;border:1px solid var(--line);border-radius:50%;background:var(--bg);font-size:25px;line-height:1}
+.product-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,4vw,52px);padding:34px}
+.product-gallery{min-width:0;align-self:start;position:sticky;top:0}
+.gallery-main{display:block;position:relative;width:100%;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff;cursor:zoom-in}
+.product-main-photo{display:block;width:100%;height:clamp(320px,54vh,590px);object-fit:contain;background:#fff}
+.zoom-hint{display:block;position:absolute;right:14px;bottom:12px;padding:6px 10px;border-radius:99px;background:rgba(17,26,22,.76);color:white;font-size:11px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:thin}
+.thumbs button.thumb{flex:0 0 76px;width:76px;height:76px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.thumbs button.thumb.active{border:2px solid var(--green);padding:4px}
+.thumbs button.thumb img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.gallery-count{font-size:12px;color:var(--mute);text-align:right;margin-top:3px}
+.product-info{min-width:0;padding:8px 4px 10px 0}
+.eyebrow{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--mute);margin:0 48px 14px 0;text-transform:uppercase}
+.product-title{font-size:clamp(22px,2.4vw,32px);line-height:1.25;margin:0 0 18px;overflow-wrap:anywhere}
+.product-price{font-size:clamp(27px,3vw,36px);font-weight:700;letter-spacing:-.04em;margin-bottom:8px}
+.stock-status{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 20px}
+.stock-status span{width:8px;height:8px;border-radius:50%;background:#258451}
+.stock-status.out-stock span{background:#a2a9a5}
+.product-buy{width:100%;border-radius:12px;padding:15px 20px;font-size:15px}
+.product-assurances{display:grid;gap:10px;margin:22px 0;padding:16px;background:var(--soft);border-radius:14px}
+.product-assurances p{margin:0;display:grid;gap:3px}
+.product-assurances span{font-size:13px;color:var(--mute)}
+.product-description{margin:24px 0}
+.product-description h3,.specs h3{font-family:Unbounded,sans-serif;font-size:15px;font-weight:500;margin:0 0 12px}
+.product-description p{margin:8px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.product-description h4{font-size:14px;margin:16px 0 6px}
+.specs{margin-top:24px}
+.specs dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0;margin:0}
+.specs dt,.specs dd{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.specs dt{color:var(--mute);padding-right:12px}
+.specs dd{font-weight:600}
+.photo-viewer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:64px 72px;background:rgba(0,0,0,.94);cursor:zoom-out}
+.photo-viewer>img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:default}
+.viewer-close,.viewer-prev,.viewer-next{position:absolute;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(25,30,27,.8);color:#fff;font-size:30px;line-height:1}
+.viewer-close{top:18px;right:18px}.viewer-prev{left:16px;top:50%;transform:translateY(-50%)}.viewer-next{right:16px;top:50%;transform:translateY(-50%)}
+.viewer-count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px}
+@media(max-width:760px){
+ dialog.product-dialog{width:100vw;max-width:none;max-height:100dvh;height:100dvh;margin:0;border:0;border-radius:0}
+ .product-layout{grid-template-columns:minmax(0,1fr);gap:20px;padding:66px 18px 28px}
+ .product-gallery{position:relative;top:auto}
+ .gallery-main{padding:8px;border-radius:14px}
+ .product-main-photo{height:clamp(240px,42vh,390px)}
+ .thumbs button.thumb{flex-basis:66px;width:66px;height:66px}
+ .product-info{padding:0}
+ .product-title{font-size:23px}
+ .product-price{font-size:30px}
+ .modal-close{position:fixed;top:12px;right:12px;margin:0;background:var(--bg)}
+ .photo-viewer{padding:58px 48px}
+ .viewer-prev{left:6px}.viewer-next{right:6px}
+}
+@media(max-width:380px){.product-layout{padding-left:13px;padding-right:13px}.product-main-photo{height:34vh}}
+
 </style>
 </head>
 <body>
@@ -122,23 +178,44 @@ const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
 function Modal({onClose,side,children}){
   const ref=useRef(); useEffect(()=>{ref.current.showModal()},[]);
-  return <dialog ref={ref} className={side?"side":""} onClose={onClose}>
-    <button onClick={()=>ref.current.close()}>Закрити</button><div style={{marginTop:20}}>{children}</div></dialog>;
+  return <dialog ref={ref} className={side?"side":"product-dialog"} onClose={onClose}>
+    <button className="modal-close" aria-label="Закрити вікно" onClick={()=>ref.current.close()}>×</button>
+    {children}</dialog>;
 }
 function Product({p,add,onClose}){
-  const [i,setI]=useState(0);
-  return <Modal onClose={onClose}><div className="two">
-    <div><img className="photo" src={p.images[i]} alt={p.name}/>
-      <div className="thumbs">{p.images.map((s,n)=><img key={s} src={s} alt={"Фото "+(n+1)} tabIndex="0" onClick={()=>setI(n)}
-        onKeyDown={e=>e.key==="Enter"&&setI(n)} onError={e=>e.target.style.display="none"}/>)}</div></div>
-    <div><h2>{p.name}</h2><div className="price">{money(p.price)}</div>
-      <p className="mute">{p.available?"Є в наявності":"Немає в наявності"}, артикул {p.code}</p>
-      <button className="main" disabled={!p.available} onClick={()=>add(p)}>Додати в кошик</button>
-      <p><b>Гарантія {warranty(p)}.</b> Оригінальна продукція бренду {p.brand}.</p>
-      {isCasio(p)&&<p><b>Можна обрати коробочку Casio.</b> Позначте це в кошику, ціну уточнить менеджер.</p>}
-      {(p.about||[]).map(([t,v],n)=>t==="h3"?<h3 key={n}>{v}</h3>:<p key={n}>{t==="li"?"• ":""}{v}</p>)}
-      <dl>{p.params.filter(x=>x[0]!=="Гарантія").map(([k,v])=><React.Fragment key={k}><dt className="mute">{k}</dt><dd>{v}</dd></React.Fragment>)}</dl></div>
-  </div></Modal>;
+  const [i,setI]=useState(0), [zoom,setZoom]=useState(false);
+  const images=p.images||[];
+  const change=n=>setI((n+images.length)%images.length);
+  return <Modal onClose={onClose}><div className="product-layout">
+    <section className="product-gallery" aria-label="Фотографії годинника">
+      <button className="gallery-main" onClick={()=>setZoom(true)} aria-label="Відкрити фото на весь екран">
+        <img className="product-main-photo" src={images[i]} alt={p.name}/>
+        <span className="zoom-hint">Натисніть, щоб збільшити</span>
+      </button>
+      {images.length>1&&<div className="thumbs">{images.map((src,n)=><button className={"thumb"+(n===i?" active":"")} key={src} onClick={()=>setI(n)} aria-label={"Показати фото "+(n+1)} aria-pressed={n===i}>
+        <img src={src} alt="" onError={e=>e.currentTarget.parentElement.style.display="none"}/></button>)}</div>}
+      <div className="gallery-count">{i+1} / {Math.max(images.length,1)} фото</div>
+    </section>
+    <section className="product-info">
+      <p className="eyebrow">{p.brand} · АРТИКУЛ {p.code}</p>
+      <h2 className="product-title">{p.name}</h2>
+      <div className="product-price">{money(p.price)}</div>
+      <p className={"stock-status "+(p.available?"in-stock":"out-stock")}><span></span>{p.available?"Є в наявності":"Немає в наявності"}</p>
+      <button className="main product-buy" disabled={!p.available} onClick={()=>add(p)}>Додати в кошик</button>
+      <div className="product-assurances"><p><b>Гарантія {warranty(p)}</b><span>Оригінальна продукція бренду {p.brand}.</span></p>
+      {isCasio(p)&&<p><b>Коробочка Casio</b><span>Можна додати до замовлення — ціну уточнить менеджер.</span></p>}</div>
+      {(p.about||[]).length>0&&<div className="product-description"><h3>Опис</h3>{p.about.map(([t,v],n)=>t==="h3"?<h4 key={n}>{v}</h4>:<p key={n}>{t==="li"?"• ":""}{v}</p>)}</div>}
+      {p.params?.length>0&&<div className="specs"><h3>Характеристики</h3><dl>{p.params.filter(x=>x[0]!=="Гарантія").map(([k,v])=><React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl></div>}
+    </section>
+  </div>
+  {zoom&&<div className="photo-viewer" role="dialog" aria-label="Перегляд фото" onClick={()=>setZoom(false)}>
+    <button className="viewer-close" aria-label="Закрити фото" onClick={()=>setZoom(false)}>×</button>
+    {images.length>1&&<button className="viewer-prev" aria-label="Попереднє фото" onClick={e=>{e.stopPropagation();change(i-1)}}>‹</button>}
+    <img src={images[i]} alt={p.name} onClick={e=>e.stopPropagation()}/>
+    {images.length>1&&<button className="viewer-next" aria-label="Наступне фото" onClick={e=>{e.stopPropagation();change(i+1)}}>›</button>}
+    <span className="viewer-count">{i+1} / {images.length}</span>
+  </div>}
+  </Modal>;
 }
 function Cart({cart,setQty,clear,onClose}){
   const [state,setState]=useState(""), [text,setText]=useState("");
