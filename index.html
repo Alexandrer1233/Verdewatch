@@ -163,6 +163,44 @@ dialog.side>p{padding:22px 0;color:var(--mute)}
  .cart-total{margin:16px 0}
 }
 
+
+/* Prevent accidental horizontal page scrolling (100vw includes the scrollbar on some browsers) */
+html,body{max-width:100%;overflow-x:clip}
+body{min-width:320px}
+.wrap{min-width:0}
+.site-header{max-width:100vw}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.card,.product-info,.cart-line-info{min-width:0}
+.bar>*{min-width:0;max-width:100%}
+.bar input[type=search]{min-width:min(220px,100%)}
+
+/* Quiet, quick interactions — no distracting motion */
+button,.hero a,.shot,.gallery-main,.thumb,.info div,.product-assurances,.cart-line>img{
+  transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease,opacity .18s ease;
+}
+button:not(:disabled):hover{border-color:var(--green)}
+button.main:not(:disabled):hover{filter:brightness(1.07);box-shadow:0 5px 14px rgba(23,81,59,.16);transform:translateY(-1px)}
+button:not(:disabled):active,.hero a:active{transform:scale(.98)}
+.hero a{transition:transform .18s ease,box-shadow .18s ease}
+.hero a:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.card{animation:card-appear .38s ease both}
+.card:nth-child(2n){animation-delay:.035s}
+.card:nth-child(3n){animation-delay:.07s}
+.shot:hover{box-shadow:inset 0 0 0 1px var(--green),0 8px 22px rgba(10,25,17,.07);transform:translateY(-3px)}
+.shot .photo{transition:transform .28s ease}
+.shot:hover .photo{transform:scale(1.025)}
+.info div:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(10,25,17,.05)}
+.thumbs button.thumb:hover{border-color:var(--green)}
+@keyframes card-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:560px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bar input[type=search]{flex:1 1 100%;width:100%}
+ .bar select{flex:1 1 0;width:calc(50% - 5px)}
+}
+
 </style>
 </head>
 <body>
