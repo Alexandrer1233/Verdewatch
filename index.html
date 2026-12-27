@@ -561,6 +561,8 @@ function App(){
   useEffect(()=>{const sync=()=>{const slug=decodeURIComponent(location.pathname.split("/").pop()||"");if(location.pathname.startsWith("/watch/")){const code=slug.match(/([A-Za-z0-9-]+)$/)?.[1];const p=items.find(x=>x.code===code);if(p)setOpen(p)}else setOpen(null)};addEventListener("popstate",sync);return()=>removeEventListener("popstate",sync)},[items]);
   const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p));setOpen(p)};
   const closeProduct=()=>{history.pushState({},"","/");setOpen(null)};
+  const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p));setOpen(p)};
+  const closeProduct=()=>{history.pushState({},"","/");setOpen(null)};
   const add=p=>{setCart(c=>c.some(x=>x.code===p.code)?c:[...c,{code:p.code,name:p.name,price:p.price,images:p.images,qty:1,brand:p.brand}]);setOpen(null);setShowCart(true)};
   const setQty=(code,q)=>setCart(c=>q<1?c.filter(x=>x.code!==code):c.map(x=>x.code===code?{...x,qty:q}:x));
   const load=text=>{const list=parse(text); if(list.length){setItems(list);const slug=decodeURIComponent(location.pathname.split("/").pop()||"");const code=slug.match(/([A-Za-z0-9-]+)$/)?.[1];const found=list.find(p=>p.code===code);if(found)setOpen(found)}};
