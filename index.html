@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verde Watch — каталог годинників</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Verde Watch — годинники з доставкою по Україні</title>
+<meta name="description" content="Обирайте годинники Verde Watch. Зручний каталог, перевірка перед відправкою та оплата при отриманні.">
+<meta property="og:site_name" content="Verde Watch">
+<meta property="og:type" content="product">
+<meta property="og:title" content="Verde Watch — каталог годинників">
+<meta property="og:description" content="Годинники з оплатою при отриманні та перевіркою перед відправкою.">
+<meta property="og:image" content="/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#062b1b">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
 <style>
@@ -341,6 +348,29 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
  .reset-filters{margin-left:auto}
 }
 
+
+/* Editorial product photography surface and resilient image loading */
+:root{--photo-bg:#f0f0eb}
+.shot{background:var(--photo-bg);padding:14px;overflow:hidden;transition:background .25s ease,transform .25s ease}
+.photo{background:var(--photo-bg);border-radius:10px;mix-blend-mode:multiply;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover .photo{transform:scale(1.035)}
+.image-frame{position:relative;display:block;overflow:hidden;background:var(--photo-bg);color:#65736a}
+.image-frame>img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s ease}
+.image-frame.is-loaded>img{opacity:1}
+.image-skeleton{position:absolute;inset:0;overflow:hidden;background:linear-gradient(100deg,#eeeee8 20%,#f8f8f4 38%,#eeeee8 56%);background-size:220% 100%;animation:imageShimmer 1.35s ease-in-out infinite}
+@keyframes imageShimmer{to{background-position-x:-220%}}
+.image-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#eeeee8,#e6e8e1);color:#718076}
+.image-fallback>span{font-size:42px;line-height:1}
+.image-fallback small{font-size:10px;letter-spacing:.04em}
+.photo.image-frame{width:100%;aspect-ratio:4/5;border-radius:12px}
+.gallery-main .image-frame{width:100%;height:clamp(320px,54vh,590px);background:#f3f3ef}
+.gallery-main .image-frame>img{object-fit:contain}
+.product-main-photo{height:clamp(320px,54vh,590px)}
+.viewer-image{max-width:min(100%,1000px);width:100%;height:min(78vh,850px);background:#f3f3ef;border-radius:10px}
+.viewer-image>img{object-fit:contain}
+.thumbs .thumb img{mix-blend-mode:multiply}
+@media(prefers-reduced-motion:reduce){.image-skeleton{animation:none}.image-frame>img,.photo{transition:none}}
+
 </style>
 </head>
 <body>
@@ -359,7 +389,7 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
 <script type="text/babel">
 const {useState,useEffect,useMemo,useRef}=React;
-const FEED="feed.xml";
+const FEED="/feed.xml";
 const hideBrandLoader=()=>document.getElementById("vw-loader")?.classList.add("is-hidden");
 window.addEventListener("load",()=>setTimeout(hideBrandLoader,900),{once:true});
 setTimeout(hideBrandLoader,4500);
@@ -368,7 +398,7 @@ const warranty=p=>isCasio(p)?"24 місяці":"12 місяців";
 // Вставте посилання на свої сторінки
 const SOCIAL={TikTok:"https://www.tiktok.com/@verdewatch",Instagram:"https://www.instagram.com/verdewatchua",Telegram:"https://t.me/verdewatch"};
 const TOP=["1008-0261","1008-0326","1008-0223","1132-0193"]; // артикули топ-моделей
-const ORDER_URL="order";
+const ORDER_URL="/order";
 const IMG="https://abertime.com.ua/image/data/price_google/all_price/big/SK-";
 
 // Запасна вибірка з фіду від 27.12.2026: код|модель|ціна|наявність|стать|ремінець|фото
@@ -414,6 +444,17 @@ function parse(text){
 const param=(p,k)=>p.params.find(x=>x[0]===k)?.[1];
 const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
+
+const productSlug=p=>(p.name.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,"-").replace(/^-|-$/g,"").slice(0,58)+"-"+p.code);
+function ProductImage({src,alt,className=""}){
+  const [loaded,setLoaded]=useState(false),[failed,setFailed]=useState(false);
+  return <span className={"image-frame "+className+(loaded?" is-loaded":"")} aria-label={alt}>
+    {!loaded&&!failed&&<span className="image-skeleton" aria-hidden="true"/>}
+    {failed?<span className="image-fallback"><span>◷</span><small>Фото тимчасово недоступне</small></span>:
+      <img src={src} alt={alt} loading="lazy" onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>}
+  </span>;
+}
+
 function Modal({onClose,side,children}){
   const ref=useRef(); useEffect(()=>{ref.current.showModal()},[]);
   return <dialog ref={ref} className={side?"side":"product-dialog"} onClose={onClose}>
@@ -427,7 +468,7 @@ function Product({p,add,onClose}){
   return <Modal onClose={onClose}><div className="product-layout">
     <section className="product-gallery" aria-label="Фотографії годинника">
       <button className="gallery-main" onClick={()=>setZoom(true)} aria-label="Відкрити фото на весь екран">
-        <img className="product-main-photo" src={images[i]} alt={p.name}/>
+        <ProductImage className="product-main-photo" src={images[i]} alt={p.name}/>
         <span className="zoom-hint">Натисніть, щоб збільшити</span>
       </button>
       {images.length>1&&<div className="thumbs">{images.map((src,n)=><button className={"thumb"+(n===i?" active":"")} key={src} onClick={()=>setI(n)} aria-label={"Показати фото "+(n+1)} aria-pressed={n===i}>
@@ -449,7 +490,7 @@ function Product({p,add,onClose}){
   {zoom&&<div className="photo-viewer" role="dialog" aria-label="Перегляд фото" onClick={()=>setZoom(false)}>
     <button className="viewer-close" aria-label="Закрити фото" onClick={()=>setZoom(false)}>×</button>
     {images.length>1&&<button className="viewer-prev" aria-label="Попереднє фото" onClick={e=>{e.stopPropagation();change(i-1)}}>‹</button>}
-    <img src={images[i]} alt={p.name} onClick={e=>e.stopPropagation()}/>
+    <ProductImage className="viewer-image" src={images[i]} alt={p.name}/>
     {images.length>1&&<button className="viewer-next" aria-label="Наступне фото" onClick={e=>{e.stopPropagation();change(i+1)}}>›</button>}
     <span className="viewer-count">{i+1} / {images.length}</span>
   </div>}
@@ -517,9 +558,14 @@ function App(){
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
+  useEffect(()=>{const sync=()=>{const slug=decodeURIComponent(location.pathname.split("/").pop()||"");if(location.pathname.startsWith("/watch/")){const code=slug.match(/([A-Za-z0-9-]+)$/)?.[1];const p=items.find(x=>x.code===code);if(p)setOpen(p)}else setOpen(null)};addEventListener("popstate",sync);return()=>removeEventListener("popstate",sync)},[items]);
+  const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p));setOpen(p)};
+  const closeProduct=()=>{history.pushState({},"","/");setOpen(null)};
+  const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p));setOpen(p)};
+  const closeProduct=()=>{history.pushState({},"","/");setOpen(null)};
   const add=p=>{setCart(c=>c.some(x=>x.code===p.code)?c:[...c,{code:p.code,name:p.name,price:p.price,images:p.images,qty:1,brand:p.brand}]);setOpen(null);setShowCart(true)};
   const setQty=(code,q)=>setCart(c=>q<1?c.filter(x=>x.code!==code):c.map(x=>x.code===code?{...x,qty:q}:x));
-  const load=text=>{const list=parse(text); if(list.length){setItems(list)}};
+  const load=text=>{const list=parse(text); if(list.length){setItems(list);const slug=decodeURIComponent(location.pathname.split("/").pop()||"");const code=slug.match(/([A-Za-z0-9-]+)$/)?.[1];const found=list.find(p=>p.code===code);if(found)setOpen(found)}};
   useEffect(()=>{fetch(FEED).then(r=>r.ok?r.text():Promise.reject()).then(load).catch(()=>{}).finally(()=>setTimeout(hideBrandLoader,350))},[]);
   const set=(k,v)=>{setF({...f,[k]:v});setLimit(24)};
   const list=useMemo(()=>{
@@ -532,8 +578,8 @@ function App(){
   const options=(all,values)=>[<option key="" value="">{all}</option>,...[...new Set(values.filter(Boolean))].map(v=><option key={v}>{v}</option>)];
 
   const card=p=><article className="card" key={p.code}>
-      <button className="shot" onClick={()=>setOpen(p)} aria-label={p.name}>
-        <img className="photo" src={p.images[0]} alt={p.name} loading="lazy"/>
+      <button className="shot" onClick={()=>openProduct(p)} aria-label={p.name}>
+        <ProductImage className="photo" src={p.images[0]} alt={p.name}/>
       </button>
       <h3>{p.name}</h3>
       <p className="mute">{p.brand} · Гарантія {warranty(p)}</p>
@@ -585,7 +631,7 @@ function App(){
       <p className="social">{Object.entries(SOCIAL).map(([n,u])=>u?<a key={n} href={u} target="_blank" rel="noopener">{n}</a>:<span key={n}>{n}</span>)}</p>
       <p className="mute">© Verde Watch</p>
     </footer>
-    {open&&<Product p={open} add={add} onClose={()=>setOpen(null)}/>}
+    {open&&<Product p={open} add={add} onClose={closeProduct}/>}
     {showCart&&<Cart cart={cart} setQty={setQty} clear={()=>setCart([])} onClose={()=>setShowCart(false)}/>}
   </div>;
 }
