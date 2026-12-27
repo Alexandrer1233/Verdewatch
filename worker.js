@@ -17,11 +17,11 @@ export default {
   if(path==="/sitemap.xml"&&request.method==="GET"){
    const feed=await env.ASSETS.fetch(new URL("/feed.xml",url.origin));
    if(!feed.ok)return new Response("Feed unavailable",{status:503});
-   const xml=await feed.text(),items=[...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)].map(m=>{const x=m[1],name=tag(x,"name"),code=tag(x,"vendorCode");return name&&code?`<url><loc>${esc(url.origin+"/watch/"+slug(name)+"-"+code)}</loc></url>`:""}).join("");
+   const xml=await feed.text(),items=[...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)].map(m=>{const x=m[1],name=tag(x,"name"),code=tag(x,"vendorCode");return name&&code?`<url><loc>${esc(url.origin+"/watch/"+code)}</loc></url>`:""}).join("");
    return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url.origin}/</loc></url>${items}</urlset>`,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=1800"}});
   }
   if(path.startsWith("/watch/")&&request.method==="GET"){
-   const slugPart=decodeURIComponent(path.split("/").pop()||""),code=(slugPart.match(/([A-Za-z0-9-]+)$/)||[])[1];
+   const slugPart=decodeURIComponent(path.split("/").pop()||""),code=(slugPart.match(/(\\d{4}-\\d{4})$/)||[])[1];
    const [feedRes,pageRes]=await Promise.all([env.ASSETS.fetch(new URL("/feed.xml",url.origin)),env.ASSETS.fetch(new URL("/index.html",url.origin))]);
    if(!pageRes.ok)return pageRes;
    let title="Годинник — Verde Watch",description="Перегляньте характеристики та замовте годинник у Verde Watch.",image=url.origin+"/favicon.svg",price="",brand="Verde Watch",availability="https://schema.org/InStock";
