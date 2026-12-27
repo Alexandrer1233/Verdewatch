@@ -371,22 +371,6 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 .thumbs .thumb img{mix-blend-mode:multiply}
 @media(prefers-reduced-motion:reduce){.image-skeleton{animation:none}.image-frame>img,.photo{transition:none}}
 
-
-/* Experimental wrist-fit preview: visible only with ?fit-preview=1 */
-.fit-preview{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
-.fit-preview-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:6px}
-.fit-preview-head strong{font-size:15px}
-.fit-preview-tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a32;background:#f6efdf;padding:5px 8px;border-radius:99px;white-space:nowrap}
-.fit-preview-copy{font-size:12px;color:var(--mute);margin:0 0 14px}
-.fit-preview-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.fit-preview-options button{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:9px 5px;color:var(--ink);font:inherit;font-size:11px;cursor:pointer}
-.fit-preview-options button[aria-pressed="true"]{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--bg));font-weight:700}
-.fit-preview-stage{position:relative;max-width:390px;height:310px;margin:14px auto 8px;overflow:hidden;border-radius:14px;background:linear-gradient(145deg,#f3e8dc,#e6d2c0)}
-.fit-preview-hand{position:absolute;inset:0;width:100%;height:100%}
-.fit-preview-watch{position:absolute;left:50%;top:50%;width:210px;height:286px;transform:translate(-50%,-50%);display:block;pointer-events:none}
-.fit-preview-watch img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 5px 5px #4a332522)}
-.fit-preview-note{font-size:10px;line-height:1.45;color:var(--mute);margin:8px 0 0}
-@media(max-width:700px){.fit-preview{padding:14px}.fit-preview-stage{height:280px}.fit-preview-watch{width:190px;height:260px}}
 </style>
 </head>
 <body>
@@ -410,7 +394,6 @@ const hideBrandLoader=()=>document.getElementById("vw-loader")?.classList.add("i
 window.addEventListener("load",()=>setTimeout(hideBrandLoader,900),{once:true});
 setTimeout(hideBrandLoader,4500);
 const isCasio=p=>/casio/i.test(p.brand+" "+p.name);
-const FIT_PREVIEW=new URLSearchParams(location.search).get("fit-preview")==="1";
 const warranty=p=>isCasio(p)?"24 місяці":"12 місяців";
 // Вставте посилання на свої сторінки
 const SOCIAL={TikTok:"https://www.tiktok.com/@verdewatch",Instagram:"https://www.instagram.com/verdewatchua",Telegram:"https://t.me/verdewatch"};
@@ -478,32 +461,6 @@ function Modal({onClose,side,children}){
     <button className="modal-close" aria-label="Закрити вікно" onClick={()=>ref.current.close()}>×</button>
     {children}</dialog>;
 }
-
-function WristFitPreview({src,name}){
-  const [wrist,setWrist]=useState("medium");
-  const scale={small:0.84,medium:1,large:1.16}[wrist];
-  return <section className="fit-preview" aria-label="Тестова примірка годинника">
-    <div className="fit-preview-head"><strong>Примерить по размеру руки</strong><span className="fit-preview-tag">Тест</span></div>
-    <p className="fit-preview-copy">Выберите примерный обхват запястья</p>
-    <div className="fit-preview-options">
-      <button type="button" aria-pressed={wrist==="small"} onClick={()=>setWrist("small")}>16–17 см</button>
-      <button type="button" aria-pressed={wrist==="medium"} onClick={()=>setWrist("medium")}>18–19 см</button>
-      <button type="button" aria-pressed={wrist==="large"} onClick={()=>setWrist("large")}>20+ см</button>
-    </div>
-    <div className="fit-preview-stage">
-      <svg className="fit-preview-hand" viewBox="0 0 600 500" role="img" aria-label={"Схематичное запястье: "+(wrist==="small"?"16–17":wrist==="medium"?"18–19":"20+")+" сантиметров"}>
-        <defs><linearGradient id="fitSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f4d9c1"/><stop offset=".55" stopColor="#d9ad8c"/><stop offset="1" stopColor="#c99575"/></linearGradient></defs>
-        <g transform={"translate("+(300*(1-scale))+" 0) scale("+scale+" 1)"}>
-          <path d="M214 510 C216 430 211 360 218 300 C221 276 207 253 193 228 L148 154 C137 133 154 113 174 127 L222 190 L216 66 C215 39 244 31 251 61 L263 180 L273 52 C276 25 306 29 308 60 L304 183 L325 78 C330 51 357 56 354 86 L336 205 L365 139 C374 116 400 128 390 153 L355 239 C346 260 359 279 371 305 C383 363 378 438 387 510 Z" fill="url(#fitSkin)" stroke="#b98465" strokeWidth="3"/>
-          <path d="M222 296 C260 310 339 310 371 296" fill="none" stroke="#bd8e70" strokeWidth="3" opacity=".35"/>
-        </g>
-      </svg>
-      <div className="fit-preview-watch"><img src={src} alt={name+" — примерное расположение на запястье"}/></div>
-    </div>
-    <p className="fit-preview-note">Демонстрационный макет: используется исходное фото поставщика и схематичная рука. Масштаб пока приблизительный, не является точной примеркой.</p>
-  </section>;
-}
-
 function Product({p,add,onClose}){
   const [i,setI]=useState(0), [zoom,setZoom]=useState(false);
   const images=p.images||[];
@@ -517,7 +474,6 @@ function Product({p,add,onClose}){
       {images.length>1&&<div className="thumbs">{images.map((src,n)=><button className={"thumb"+(n===i?" active":"")} key={src} onClick={()=>setI(n)} aria-label={"Показати фото "+(n+1)} aria-pressed={n===i}>
         <img src={src} alt="" onError={e=>e.currentTarget.parentElement.style.display="none"}/></button>)}</div>}
       <div className="gallery-count">{i+1} / {Math.max(images.length,1)} фото</div>
-      {FIT_PREVIEW&&isCasio(p)&&<WristFitPreview src={images[0]||images[i]} name={p.name}/>}
     </section>
     <section className="product-info">
       <p className="eyebrow">{p.brand} · АРТИКУЛ {p.code}</p>
@@ -603,7 +559,7 @@ function App(){
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
   useEffect(()=>{const sync=()=>{const slug=decodeURIComponent(location.pathname.split("/").pop()||"");if(location.pathname.startsWith("/watch/")){const code=slug.match(/(\\d{4}-\\d{4})$/)?.[1];const p=items.find(x=>x.code===code);if(p)setOpen(p)}else setOpen(null)};addEventListener("popstate",sync);return()=>removeEventListener("popstate",sync)},[items]);
-  const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p)+(FIT_PREVIEW?"?fit-preview=1":""));setOpen(p)};
+  const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p));setOpen(p)};
   const closeProduct=()=>{history.pushState({},"","/");setOpen(null)};
   const add=p=>{setCart(c=>c.some(x=>x.code===p.code)?c:[...c,{code:p.code,name:p.name,price:p.price,images:p.images,qty:1,brand:p.brand}]);setOpen(null);setShowCart(true)};
   const setQty=(code,q)=>setCart(c=>q<1?c.filter(x=>x.code!==code):c.map(x=>x.code===code?{...x,qty:q}:x));
