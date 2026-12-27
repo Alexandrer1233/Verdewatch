@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b1d">
+<title>Verde Watch — тест примерки</title>
+<style>
+:root{color-scheme:light;--green:#0d3b29;--ink:#17221c;--muted:#718078;--line:#e4e9e5;--paper:#f5f7f5}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:var(--ink);font:15px/1.55 Arial,sans-serif}
+.wrap{width:min(1040px,calc(100% - 32px));margin:32px auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:white;border:1px solid var(--line);border-radius:18px}
+.logo{font-weight:800;letter-spacing:.13em;color:var(--green)}.tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#527363}
+main{margin-top:22px;padding:clamp(22px,5vw,48px);background:white;border:1px solid var(--line);border-radius:24px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.15;letter-spacing:-.04em;margin:10px 0}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:32px;align-items:center}
+.stage{position:relative;min-height:430px;display:grid;place-items:center;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 48%,#fff 0,#edf2ee 68%,#e6ece7 100%)}
+.arm{position:relative;width:180px;height:390px;border-radius:90px;background:linear-gradient(90deg,#b77f60,#e4b99b 28%,#f0c9aa 60%,#bd8969);box-shadow:inset 12px 0 20px #98674d33,inset -10px 0 18px #fff5;transform:rotate(4deg);transition:width .25s ease}
+.arm:before{content:"";position:absolute;top:-30px;left:40px;width:100px;height:85px;border-radius:50% 50% 25% 25%;background:linear-gradient(90deg,#bd8969,#edc2a2,#c18b6b)}
+.watch{position:absolute;top:48%;left:50%;width:106px;height:142px;transform:translate(-50%,-50%) rotate(-8deg);display:grid;place-items:center;transition:width .25s ease,height .25s ease}
+.strap{position:absolute;width:54px;height:100%;border-radius:13px;background:linear-gradient(90deg,#303a35,#68746d,#222b26);box-shadow:0 3px 8px #0003}
+.case{position:relative;width:100%;height:76px;border-radius:17px;border:5px solid #aeb8b1;background:linear-gradient(145deg,#26332c,#0b1711 65%,#3b4941);box-shadow:0 5px 12px #0004;display:grid;place-items:center}
+.screen{width:72%;height:48%;border-radius:5px;background:#aab9a6;color:#17251b;display:grid;place-items:center;font:bold 18px monospace;box-shadow:inset 0 0 8px #0004}
+.options{display:grid;gap:12px}.option{width:100%;padding:15px 16px;border:1px solid var(--line);border-radius:13px;background:white;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.option small{font-weight:400;color:var(--muted)}.option[aria-pressed=true]{border-color:var(--green);background:#edf4ef;box-shadow:0 0 0 2px #0d3b2910}
+.note{margin-top:18px;padding:14px 16px;background:var(--paper);border-radius:12px;color:var(--muted);font-size:13px}
+.back{display:inline-block;margin-top:24px;color:var(--green);font-weight:700;text-decoration:none}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stage{min-height:350px}.arm{height:320px;width:154px}.watch{width:94px;height:124px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="logo">VERDE WATCH</div><div class="tag">эксперимент · не опубликовано</div></header>
+<main>
+<div class="tag">Wrist fit preview</div>
+<h1>Как часы будут смотреться на запястье</h1>
+<p class="lead">Выбери размер запястья — макет изменит ширину руки и относительный размер часов. Это демонстрация идеи, не точная виртуальная примерка.</p>
+<div class="grid">
+<div class="stage" aria-label="Схематичный вид часов на запястье"><div class="arm" id="arm"><div class="watch" id="watch"><div class="strap"></div><div class="case"><div class="screen">10:08</div></div></div></div></div>
+<section><div class="tag">Размер запястья</div><div class="options" role="group" aria-label="Размер запястья" style="margin-top:12px">
+<button class="option" data-size="small" aria-pressed="false"><span>Тонкое</span><small>16–17 см</small></button>
+<button class="option" data-size="medium" aria-pressed="true"><span>Среднее</span><small>18–19 см</small></button>
+<button class="option" data-size="large" aria-pressed="false"><span>Крупное</span><small>20+ см</small></button>
+</div>
+<div class="note" id="description">Среднее запястье. Часы выглядят сбалансированно.</div>
+<p class="note">В будущем вместо схематичной руки будут реальные фотографии запястий, а вместо условного циферблата — PNG конкретной модели Casio с масштабом по размерам корпуса.</p>
+<a class="back" href="/">← Вернуться в магазин</a>
+</section></div></main></div>
+<script>
+const data={small:{arm:148,watch:92,text:"Тонкое запястье. Корпус визуально занимает больше места."},medium:{arm:180,watch:106,text:"Среднее запястье. Часы выглядят сбалансированно."},large:{arm:214,watch:120,text:"Крупное запястье. Часы визуально выглядят компактнее."}};
+const arm=document.getElementById("arm"),watch=document.getElementById("watch"),description=document.getElementById("description");
+document.querySelectorAll("[data-size]").forEach(button=>button.addEventListener("click",()=>{const item=data[button.dataset.size];arm.style.width=item.arm+"px";watch.style.width=item.watch+"px";description.textContent=item.text;document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));}));
+</script></body></html>
