@@ -337,20 +337,20 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 .results-count{margin:14px 2px 20px}
 @media(max-width:850px){.catalog-tools .bar{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-tools .bar input[type=search]{grid-column:1/-1}}
 @media(max-width:560px){
- .catalog-tools{padding:9px 10px;border-radius:12px}
- .catalog-tools .bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .catalog-tools{padding:12px;border-radius:14px}
+ .catalog-tools .bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .catalog-tools .bar input[type=search]{grid-column:1/-1}
- .catalog-tools input,.catalog-tools select{font-size:12px;padding:8px 8px;border-radius:9px;min-height:36px}
+ .catalog-tools input,.catalog-tools select{font-size:13px;padding:10px 9px;min-height:40px}
  .catalog-tools .bar select[aria-label="Сортування"]{grid-column:1/-1}
- .filter-row{display:flex;align-items:center;gap:7px 10px;margin-top:8px}
- .price-filter{width:auto;flex:1;min-width:0;gap:5px;font-size:11px}
- .price-filter input{flex:1;width:0;min-width:0;padding:7px 6px;min-height:32px}
- .stock-filter{font-size:11px;white-space:nowrap}
- .stock-filter input{width:14px;height:14px}
- .reset-filters{margin-left:auto;padding:6px 9px;font-size:11px;white-space:nowrap}
- .grid-view-controls{gap:6px;margin-top:8px;padding-top:8px}
- .grid-view-controls>span{font-size:11px}
- .grid-view-controls button{padding:6px 10px;font-size:11px}
+ .filter-row{gap:11px;margin-top:11px}
+ .price-filter{width:100%;gap:6px}
+ .price-filter input{flex:1;width:0;min-width:0}
+ .stock-filter{font-size:12px}
+ .reset-filters{margin-left:auto}
+ .grid-view-controls{gap:8px;margin-top:13px;padding-top:12px}
+ .catalog-tools-toggle{display:flex}
+ .catalog-tools.filters-collapsed{padding:8px 12px}
+ .catalog-tools.filters-collapsed .bar,.catalog-tools.filters-collapsed .filter-row,.catalog-tools.filters-collapsed .grid-view-controls{display:none}
 }
 
 
@@ -405,6 +405,11 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 .header-nav a{color:var(--ink);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .header-nav a:hover{color:var(--green)}
 .catalog-tools{position:sticky;top:76px;z-index:20;box-shadow:0 8px 20px rgba(10,25,17,.06);backdrop-filter:blur(12px)}
+.catalog-tools-toggle{display:none;align-items:center;justify-content:space-between;width:100%;padding:0 2px 10px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:13px;font-weight:700}
+.catalog-tools-toggle span:last-child{display:flex;align-items:center;gap:7px;color:var(--green)}
+.catalog-tools-toggle .chevron{display:inline-block;transition:transform .22s ease}
+.catalog-tools.filters-collapsed .catalog-tools-toggle{padding-bottom:0}
+.catalog-tools.filters-collapsed .chevron{transform:rotate(180deg)}
 .grid-view-controls{display:none;align-items:center;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
 .grid-view-controls>span{font-size:12px;color:var(--mute);margin-right:4px}
 .grid-view-controls button{padding:7px 13px;font-size:12px;background:var(--bg)}
@@ -616,7 +621,7 @@ function Dial(){
 function App(){
   const [items,setItems]=useState(SNAP), [open,setOpen]=useState(null);
   const topRailRef=useRef(null);
-  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2);
+  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
@@ -663,7 +668,8 @@ function App(){
     </div>
     {top.length>0&&<section className="top-section"><div className="top-rail-heading"><h2 className="title">Топ моделі</h2><div className="top-rail-controls"><button type="button" aria-label="Прокрутити вліво" onClick={()=>topRailRef.current?.scrollBy({left:-300,behavior:"smooth"})}>←</button><button type="button" aria-label="Прокрутити вправо" onClick={()=>topRailRef.current?.scrollBy({left:300,behavior:"smooth"})}>→</button></div></div><div className="top-viewport" ref={topRailRef}><div className="top-track">{top.map(p=>card(p,"-top"))}</div></div></section>}
     <h2 className="title" id="catalog">Каталог</h2>
-    <div className="catalog-tools">
+    <div className={"catalog-tools"+(filtersOpen?"":" filters-collapsed")}>
+      <button type="button" className="catalog-tools-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}><span>Фільтри та сортування</span><span>{filtersOpen?"Згорнути":"Розгорнути"} <span className="chevron">⌃</span></span></button>
       <div className="bar">
         <input type="search" placeholder="Пошук за моделлю, назвою або артикулом" aria-label="Пошук" value={f.q} onChange={e=>set("q",e.target.value)}/>
         <select aria-label="Бренд" value={f.brand} onChange={e=>set("brand",e.target.value)}>{options("Усі бренди",items.map(p=>p.brand))}</select>
