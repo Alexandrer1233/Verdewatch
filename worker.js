@@ -6,6 +6,35 @@ const slug=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").r
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
+  if(path==="/remove-background"&&request.method==="GET"){
+   const source=url.searchParams.get("url");
+   let imageUrl;
+   try{imageUrl=new URL(source)}catch{return new Response("Invalid image URL",{status:400})}
+   if(imageUrl.protocol!=="https:"||!["abertime.com.ua","www.abertime.com.ua"].includes(imageUrl.hostname))return new Response("Image host not allowed",{status:403});
+   if(!env.CUTOUTLABS_API_KEY)return new Response("Background removal API key is not configured",{status:503});
+   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(imageUrl.toString()));
+   const cacheId=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+   const cacheKey=new Request(url.origin+"/__background-cache/"+cacheId);
+   const cache=caches.default;
+   const cached=await cache.match(cacheKey);
+   if(cached){
+    const headers=new Headers(cached.headers);headers.set("X-Background-Cache","HIT");
+    return new Response(cached.body,{status:cached.status,headers});
+   }
+   const result=await fetch("https://api.cutoutlabs.com/v1.0/removebg",{
+    method:"POST",
+    headers:{"X-Api-Key":env.CUTOUTLABS_API_KEY,"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({image_url:imageUrl.toString(),size:"auto",format:"png"})
+   });
+   if(!result.ok)return new Response("Background removal failed ("+result.status+")",{status:result.status,headers:{"Cache-Control":"no-store"}});
+   const payload=await result.json().catch(()=>null),encoded=payload?.data?.result_b64;
+   if(typeof encoded!=="string"||!encoded)return new Response("Invalid background removal response",{status:502});
+   const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   const response=new Response(bytes,{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff","X-Background-Cache":"MISS"}});
+   await cache.put(cacheKey,response.clone());
+   return response;
+  }
   if(path==="/image-proxy"&&request.method==="GET"){
    const source=url.searchParams.get("url");
    let imageUrl;
