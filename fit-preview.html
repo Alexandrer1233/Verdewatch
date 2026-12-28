@@ -17,7 +17,7 @@ h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.055em;line-height:1.04;font-w
 .arm{position:relative;width:var(--arm-width);height:470px;border-radius:48% 48% 35% 35% / 13% 13% 8% 8%;background:linear-gradient(90deg,#bd8064 0%,#dba58a 13%,#edc0a4 34%,#e7b497 65%,#c98e72 91%,#b87b61 100%);box-shadow:inset 10px 0 17px #8e584322,inset -11px 0 18px #8e584333,0 18px 30px #6b625333;display:flex;align-items:center;justify-content:center;transition:width .25s ease}
 .arm:before{content:"";position:absolute;inset:8px 15% 8px;background:linear-gradient(90deg,#fff2,transparent 30%,#fff2 54%,transparent 78%);border-radius:50%;filter:blur(13px);pointer-events:none}
 .wrist-zone{position:absolute;left:50%;top:48%;width:100%;height:118px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
-.watch-photo{position:relative;z-index:2;width:94%;height:150px;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 5px 5px #30271f55);transform:rotate(90deg);transition:width .25s ease}
+.watch-photo{position:relative;z-index:2;width:94%;height:150px;object-fit:contain;filter:drop-shadow(0 5px 5px #30271f55);transform:rotate(90deg);transition:width .25s ease}
 .empty-watch{position:absolute;z-index:1;color:#765e50;font-size:12px;text-align:center}
 .size-pill{position:absolute;bottom:19px;left:50%;transform:translateX(-50%);z-index:5;background:#ffffffb8;border:1px solid #fff;padding:7px 12px;border-radius:30px;font-size:11px;color:#667269;white-space:nowrap}
 .panel{background:#fff;border:1px solid var(--line);border-radius:5px;padding:26px}
@@ -77,7 +77,7 @@ const presets={
  medium:{label:"Среднее",circ:"16–18 см",width:55,arm:250},
  large:{label:"Широкое",circ:"18–20 см",width:62,arm:282}
 };
-let products=[],selectedSize="medium",selectedProduct=null;
+let products=[],selectedSize="medium",selectedProduct=null,imageJob=0;
 const $=id=>document.getElementById(id);
 function param(item,name){return item.querySelector('param[name="'+name+'"]')?.textContent.trim()||""}
 function updateFit(){
@@ -93,18 +93,71 @@ function updateFit(){
  else{title="Выглядит компактно";text="Корпус занимает меньшую часть ширины запястья и будет смотреться сдержанно."}
  $("fitTitle").textContent=title;$("fitText").textContent=text;
 }
+function removeLightBackground(sourceImage){
+ return new Promise((resolve,reject)=>{
+  const w=sourceImage.naturalWidth,h=sourceImage.naturalHeight;
+  if(!w||!h||w*h>16000000){reject(Error("Некорректный размер изображения"));return}
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(sourceImage,0,0);
+  let frame;
+  try{frame=ctx.getImageData(0,0,w,h)}catch(e){reject(Error("Сервер фото не разрешает обработку изображения"));return}
+  const d=frame.data,total=w*h,seen=new Uint8Array(total),queue=new Int32Array(total);
+  let head=0,tail=0;
+  const isBackground=i=>{
+   const p=i*4,r=d[p],g=d[p+1],b=d[p+2];
+   const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+   return hi>210 && hi-lo<38;
+  };
+  const add=i=>{if(i>=0&&i<total&&!seen[i]&&isBackground(i)){seen[i]=1;queue[tail++]=i}};
+  for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}
+  for(let y=1;y<h-1;y++){add(y*w);add(y*w+w-1)}
+  while(head<tail){
+   const i=queue[head++],p=i*4;
+   const light=(d[p]+d[p+1]+d[p+2])/3;
+   d[p+3]=Math.max(0,Math.min(255,Math.round((246-light)*7)));
+   const x=i%w;
+   if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<total-w)add(i+w);
+  }
+  ctx.putImageData(frame,0,0);resolve(canvas.toDataURL("image/png"));
+ });
+}
+async function processWatchImage(url){
+ const job=++imageJob;
+ const img=$("watchPhoto");
+ img.hidden=false;$("emptyWatch").hidden=true;
+ $("status").textContent="Убираем светлый фон с фото…";
+ const source=new Image();source.crossOrigin="anonymous";
+ source.onload=async()=>{
+  try{
+   const transparent=await removeLightBackground(source);
+   if(job!==imageJob)return;
+   img.src=transparent;
+   $("status").textContent="Готово: фон удалён автоматически. Белые детали внутри часов сохранены.";
+  }catch(e){
+   if(job!==imageJob)return;
+   img.src=url;
+   $("status").textContent="Фото показано без обработки: "+e.message+".";
+  }
+ };
+ source.onerror=()=>{
+  if(job!==imageJob)return;
+  img.src=url;
+  $("status").textContent="Не удалось обработать фото — показываем оригинал.";
+ };
+ source.src=url;
+}
 function chooseProduct(item){
  selectedProduct=item;
  const images=[...item.querySelectorAll("image")].map(n=>n.textContent.trim()).filter(Boolean);
  const image=images[0]||"";
  $("watchPhoto").hidden=!image;$("emptyWatch").hidden=!!image;
- $("watchPhoto").src=image;$("thumb").src=image;
+ if(image)processWatchImage(image);$("thumb").src=image;
  $("productName").textContent=item.querySelector("name")?.textContent.trim()||"Casio";
  $("productCode").textContent="Артикул "+(item.querySelector("vendorCode")?.textContent.trim()||"—");
  const w=param(item,"Ширина без заводної голівки, мм")||param(item,"Ширина з заводною голівкою, мм");
  const h=param(item,"Висота корпуса, мм");
  $("caseWidth").textContent=w?w+" мм":"Нет данных";$("caseHeight").textContent=h?h+" мм":"Нет данных";
- $("status").textContent="Модель загружена из XML-каталога.";
+ if(!image)$("status").textContent="У этой модели нет фотографии в XML.";
  updateFit();
 }
 async function loadCatalog(){
