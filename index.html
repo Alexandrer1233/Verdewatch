@@ -522,6 +522,37 @@ footer a{color:var(--green);font-weight:700}
 .top-section.is-fitted .top-track .shot{width:100%}
 @media(max-width:900px){.site-header{gap:8px;padding-inline:14px}.header-nav{gap:9px;padding-inline:6px}.header-nav a{font-size:10px}}
 @media(max-width:700px){.site-header{margin-top:8px;padding:7px 12px 0;border-radius:15px;gap:0 10px}.header-nav{padding:8px 0 10px}.top-section{padding:0 12px 10px;border-radius:17px}.top-rail-heading h2.title{margin:22px 0 16px}.top-track{gap:12px}.top-track>.card{flex-basis:min(72vw,228px);width:min(72vw,228px)}.top-section.is-fitted .top-track{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:12px}}
+
+/* Final overrides: remove inherited panel styles and make the header reliably fixed */
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:30px 0 28px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.perks>div,.perks>div:first-child,.perks>div:last-child{min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--soft);line-height:1.6}
+.perks b{display:block;margin:0 0 8px;font-size:15px;line-height:1.45}
+.perks .mute{display:block;line-height:1.6}
+.top-section{position:relative;z-index:1;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.top-rail-heading h2.title{margin:28px 0 20px}
+.top-viewport{margin:0;padding:2px 0 14px}
+.site-header{position:relative;z-index:100;width:100vw;max-width:none;margin:0 0 0 calc(50% - 50vw);padding:10px max(24px,calc((100vw - 1240px)/2 + 20px));min-height:68px;border:0;border-radius:0;background:var(--bg);box-shadow:none;backdrop-filter:none;transition:background .25s ease,box-shadow .25s ease}
+.site-header.is-scrolled{position:fixed;top:0;left:0;right:0;width:100%;margin:0;padding-left:max(24px,calc((100vw - 1240px)/2 + 20px));padding-right:max(24px,calc((100vw - 1240px)/2 + 20px));background:var(--bg);box-shadow:0 8px 22px rgba(0,0,0,.16);backdrop-filter:blur(14px)}
+.site-header.is-scrolled+.hero{margin-top:68px}
+.catalog-tools{position:sticky;top:68px;z-index:80}
+@media(max-width:760px){
+ .perks{grid-template-columns:1fr;gap:12px;padding:20px 0 22px;margin-bottom:8px}
+ .perks>div,.perks>div:first-child,.perks>div:last-child{padding:15px 16px}
+ .perks b{margin-bottom:5px}
+ .top-section{padding:0!important;margin:0!important}
+ .top-rail-heading h2.title{margin:22px 0 15px}
+ .top-viewport{margin:0 -20px;padding:2px 20px 14px;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x mandatory}
+ .top-track{display:flex!important;width:max-content!important;gap:12px}
+ .top-track>.card,.top-section.is-fitted .top-track>.card{flex:0 0 min(72vw,228px)!important;width:min(72vw,228px)!important;min-width:0;scroll-snap-align:start}
+ .site-header{min-height:58px;padding:8px 16px}
+ .site-header.is-scrolled{min-height:58px;padding:8px 16px}
+ .site-header.is-scrolled+.hero{margin-top:58px}
+ .site-header .logo{order:1}
+ .site-header .header-cart{order:2;margin-left:auto}
+ .site-header .mobile-menu-toggle{order:3}
+ .header-nav{z-index:120}
+ .catalog-tools{top:58px}
+}
 </style>
 </head>
 <body>
