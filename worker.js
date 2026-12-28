@@ -39,7 +39,7 @@ export default {
     headers:{"X-Api-Key":env.CUTOUTLABS_API_KEY,"Accept":"image/png"},
     body:form
    });
-   if(!result.ok)return new Response("Background removal failed ("+result.status+")",{status:result.status,headers:{"Cache-Control":"no-store"}});
+   if(!result.ok){const errorBody=await result.text().catch(()=>"");return new Response("Cutout Labs API error "+result.status+": "+errorBody.slice(0,700),{status:502,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});}
    const resultType=(result.headers.get("content-type")||"").toLowerCase();
    if(!resultType.includes("image/png"))return new Response("Cutout Labs did not return a PNG image",{status:502});
    const bytes=await result.arrayBuffer();
