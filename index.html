@@ -337,15 +337,20 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 .results-count{margin:14px 2px 20px}
 @media(max-width:850px){.catalog-tools .bar{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-tools .bar input[type=search]{grid-column:1/-1}}
 @media(max-width:560px){
- .catalog-tools{padding:12px;border-radius:14px}
- .catalog-tools .bar{grid-template-columns:1fr 1fr;gap:8px}
+ .catalog-tools{padding:9px 10px;border-radius:12px}
+ .catalog-tools .bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .catalog-tools .bar input[type=search]{grid-column:1/-1}
- .catalog-tools input,.catalog-tools select{font-size:13px;padding:10px 9px}
- .filter-row{gap:11px;margin-top:11px}
- .price-filter{width:100%;gap:6px}
- .price-filter input{flex:1;width:0;min-width:0}
- .stock-filter{font-size:12px}
- .reset-filters{margin-left:auto}
+ .catalog-tools input,.catalog-tools select{font-size:12px;padding:8px 8px;border-radius:9px;min-height:36px}
+ .catalog-tools .bar select[aria-label="Сортування"]{grid-column:1/-1}
+ .filter-row{display:flex;align-items:center;gap:7px 10px;margin-top:8px}
+ .price-filter{width:auto;flex:1;min-width:0;gap:5px;font-size:11px}
+ .price-filter input{flex:1;width:0;min-width:0;padding:7px 6px;min-height:32px}
+ .stock-filter{font-size:11px;white-space:nowrap}
+ .stock-filter input{width:14px;height:14px}
+ .reset-filters{margin-left:auto;padding:6px 9px;font-size:11px;white-space:nowrap}
+ .grid-view-controls{gap:6px;margin-top:8px;padding-top:8px}
+ .grid-view-controls>span{font-size:11px}
+ .grid-view-controls button{padding:6px 10px;font-size:11px}
 }
 
 
