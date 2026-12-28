@@ -144,7 +144,7 @@ async function processWatchImage(url){
   img.src=url;
   $("status").textContent="Не удалось обработать фото — показываем оригинал.";
  };
- source.src=url;
+ source.src="/image-proxy?url="+encodeURIComponent(url);
 }
 function chooseProduct(item){
  selectedProduct=item;
