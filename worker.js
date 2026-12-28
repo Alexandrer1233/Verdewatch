@@ -21,16 +21,28 @@ export default {
     const headers=new Headers(cached.headers);headers.set("X-Background-Cache","HIT");
     return new Response(cached.body,{status:cached.status,headers});
    }
+   const original=await fetch(imageUrl.toString(),{headers:{"Accept":"image/avif,image/webp,image/png,image/jpeg,*/*"}});
+   if(!original.ok)return new Response("Source image unavailable",{status:502});
+   const contentType=(original.headers.get("content-type")||"").split(";")[0].toLowerCase();
+   if(!["image/jpeg","image/png","image/webp"].includes(contentType))return new Response("Unsupported source image type",{status:415});
+   const declaredSize=Number(original.headers.get("content-length")||0);
+   if(declaredSize>12*1024*1024)return new Response("Source image is too large",{status:413});
+   const sourceBytes=await original.arrayBuffer();
+   if(sourceBytes.byteLength>12*1024*1024)return new Response("Source image is too large",{status:413});
+   const extension=contentType==="image/jpeg"?"jpg":contentType==="image/webp"?"webp":"png";
+   const form=new FormData();
+   form.append("image_file",new Blob([sourceBytes],{type:contentType}),"watch."+extension);
+   form.append("size","auto");
+   form.append("format","png");
    const result=await fetch("https://api.cutoutlabs.com/v1.0/removebg",{
     method:"POST",
-    headers:{"X-Api-Key":env.CUTOUTLABS_API_KEY,"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({image_url:imageUrl.toString(),size:"auto",format:"png"})
+    headers:{"X-Api-Key":env.CUTOUTLABS_API_KEY,"Accept":"image/png"},
+    body:form
    });
    if(!result.ok)return new Response("Background removal failed ("+result.status+")",{status:result.status,headers:{"Cache-Control":"no-store"}});
-   const payload=await result.json().catch(()=>null),encoded=payload?.data?.result_b64;
-   if(typeof encoded!=="string"||!encoded)return new Response("Invalid background removal response",{status:502});
-   const binary=atob(encoded),bytes=new Uint8Array(binary.length);
-   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   const resultType=(result.headers.get("content-type")||"").toLowerCase();
+   if(!resultType.includes("image/png"))return new Response("Cutout Labs did not return a PNG image",{status:502});
+   const bytes=await result.arrayBuffer();
    const response=new Response(bytes,{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff","X-Background-Cache":"MISS"}});
    await cache.put(cacheKey,response.clone());
    return response;
