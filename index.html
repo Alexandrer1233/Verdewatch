@@ -400,12 +400,10 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
 .header-nav a{color:var(--ink);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .header-nav a:hover{color:var(--green)}
 .catalog-tools{position:sticky;top:76px;z-index:20;box-shadow:0 8px 20px rgba(10,25,17,.06);backdrop-filter:blur(12px)}
-.grid-view-controls{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.grid-view-controls{display:none;align-items:center;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
 .grid-view-controls>span{font-size:12px;color:var(--mute);margin-right:4px}
 .grid-view-controls button{padding:7px 13px;font-size:12px;background:var(--bg)}
 .grid-view-controls button.active{background:var(--green);color:var(--on);border-color:var(--green)}
-.catalog-grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr);max-width:680px}
 .customer-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
 .customer-info-card{min-width:0;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--soft);scroll-margin-top:160px}
 .customer-info-card h2{font-size:17px;line-height:1.45;margin:0 0 12px}
@@ -425,6 +423,7 @@ footer a{color:var(--green);font-weight:700}
  .customer-info{grid-template-columns:1fr;margin-top:42px}
  .customer-info-card:last-child{grid-column:auto}
  .customer-info-card{padding:20px}
+ .grid-view-controls{display:flex}
  .catalog-grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
 }
