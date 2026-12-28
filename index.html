@@ -445,7 +445,7 @@ const param=(p,k)=>p.params.find(x=>x[0]===k)?.[1];
 const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
 
-const productSlug=p=>(p.name.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,"-").replace(/^-|-$/g,"").slice(0,58)+"-"+p.code);
+const productSlug=p=>(p.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"").slice(0,58)+"-"+p.code);
 function ProductImage({src,alt,className=""}){
   const [loaded,setLoaded]=useState(false),[failed,setFailed]=useState(false);
   return <span className={"image-frame "+className+(loaded?" is-loaded":"")} aria-label={alt}>
@@ -558,12 +558,12 @@ function App(){
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
-  useEffect(()=>{const sync=()=>{const slug=decodeURIComponent(location.pathname.split("/").pop()||"");if(location.pathname.startsWith("/watch/")){const code=slug.match(/(\\d{4}-\\d{4})$/)?.[1];const p=items.find(x=>x.code===code);if(p)setOpen(p)}else setOpen(null)};addEventListener("popstate",sync);return()=>removeEventListener("popstate",sync)},[items]);
+  useEffect(()=>{const sync=()=>{const slug=decodeURIComponent(location.pathname.split("/").pop()||"");if(location.pathname.startsWith("/watch/")){const code=slug.match(/(\d{4}-\d{4})$/)?.[1];const p=items.find(x=>x.code===code);if(p)setOpen(p)}else setOpen(null)};addEventListener("popstate",sync);return()=>removeEventListener("popstate",sync)},[items]);
   const openProduct=p=>{history.pushState({product:true},"","/watch/"+productSlug(p));setOpen(p)};
   const closeProduct=()=>{history.pushState({},"","/");setOpen(null)};
   const add=p=>{setCart(c=>c.some(x=>x.code===p.code)?c:[...c,{code:p.code,name:p.name,price:p.price,images:p.images,qty:1,brand:p.brand}]);setOpen(null);setShowCart(true)};
   const setQty=(code,q)=>setCart(c=>q<1?c.filter(x=>x.code!==code):c.map(x=>x.code===code?{...x,qty:q}:x));
-  const load=text=>{const list=parse(text); if(list.length){setItems(list);const slug=decodeURIComponent(location.pathname.split("/").pop()||"");const code=slug.match(/(\\d{4}-\\d{4})$/)?.[1];const found=list.find(p=>p.code===code);if(found)setOpen(found)}};
+  const load=text=>{const list=parse(text); if(list.length){setItems(list);const slug=decodeURIComponent(location.pathname.split("/").pop()||"");const code=slug.match(/(\d{4}-\d{4})$/)?.[1];const found=list.find(p=>p.code===code);if(found)setOpen(found)}};
   useEffect(()=>{fetch(FEED).then(r=>r.ok?r.text():Promise.reject()).then(load).catch(()=>{}).finally(()=>setTimeout(hideBrandLoader,350))},[]);
   const set=(k,v)=>{setF({...f,[k]:v});setLimit(24)};
   const list=useMemo(()=>{
