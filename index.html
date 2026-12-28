@@ -438,6 +438,24 @@ footer a{color:var(--green);font-weight:700}
  .catalog-grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Refined contained header and adaptive featured-models panel */
+.site-header{width:100%;margin:12px 0 0;padding:10px 18px;min-height:68px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 8px 26px rgba(10,25,17,.055);}
+.site-header::before{display:none}
+.site-header .logo{flex:0 0 auto}
+.header-nav{flex:1;gap:clamp(10px,1.35vw,20px);padding:0 12px}
+.header-nav a{font-size:11px;letter-spacing:-.01em}
+.top-section{padding:0 18px 14px;border:1px solid var(--line);border-radius:22px;background:var(--soft);overflow:hidden}
+.top-rail-heading h2.title{margin:28px 0 20px}
+.top-viewport{margin:0;padding:2px 0 12px;overflow-x:auto}
+.top-track{gap:16px}
+.top-track>.card{flex:0 0 258px;width:258px}
+.top-section.is-fitted .top-viewport{overflow:visible}
+.top-section.is-fitted .top-track{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
+.top-section.is-fitted .top-track>.card{width:auto;min-width:0}
+.top-section.is-fitted .top-track .shot{width:100%}
+@media(max-width:900px){.site-header{gap:8px;padding-inline:14px}.header-nav{gap:9px;padding-inline:6px}.header-nav a{font-size:10px}}
+@media(max-width:700px){.site-header{margin-top:8px;padding:7px 12px 0;border-radius:15px;gap:0 10px}.header-nav{padding:8px 0 10px}.top-section{padding:0 12px 10px;border-radius:17px}.top-rail-heading h2.title{margin:22px 0 16px}.top-track{gap:12px}.top-track>.card{flex-basis:min(72vw,228px);width:min(72vw,228px)}.top-section.is-fitted .top-track{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:12px}}
 </style>
 </head>
 <body>
@@ -622,7 +640,7 @@ function Dial(){
 function App(){
   const [items,setItems]=useState(SNAP), [open,setOpen]=useState(null);
   const topRailRef=useRef(null);
-  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true);
+  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true), [topCanScroll,setTopCanScroll]=useState(false);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
@@ -652,7 +670,7 @@ function App(){
       <div className="row"><span className="price">{money(p.price)}</span>
         <button className="main" disabled={!p.available} onClick={()=>add(p)}>{p.available?"До кошика":"Немає"}</button></div>
     </article>;
-  const top=TOP.map(c=>items.find(p=>p.code===c)).filter(p=>p&&p.available);
+  const top=TOP.map(c=>items.find(p=>p.code===c)).filter(p=>p&&p.available);\n  useEffect(()=>{const el=topRailRef.current;if(!el)return;const check=()=>setTopCanScroll(el.scrollWidth>el.clientWidth+2);check();const ro=new ResizeObserver(check);ro.observe(el);if(el.firstElementChild)ro.observe(el.firstElementChild);return()=>ro.disconnect()},[top.length]);
 
   return <div className="wrap">
     <div className="notice">Оплата накладеним платежем при отриманні. Жодних передоплат.</div>
@@ -667,7 +685,7 @@ function App(){
       <div><b>Оригінальні моделі</b><span className="mute">Casio, Curren та Awarder</span></div>
       <div><b>Обмін і повернення 14 днів</b><span className="mute">Перевірка перед відправкою</span></div>
     </div>
-    {top.length>0&&<section className="top-section"><div className="top-rail-heading"><h2 className="title">Топ моделі</h2><div className="top-rail-controls"><button type="button" aria-label="Прокрутити вліво" onClick={()=>topRailRef.current?.scrollBy({left:-300,behavior:"smooth"})}>←</button><button type="button" aria-label="Прокрутити вправо" onClick={()=>topRailRef.current?.scrollBy({left:300,behavior:"smooth"})}>→</button></div></div><div className="top-viewport" ref={topRailRef}><div className="top-track">{top.map(p=>card(p,"-top"))}</div></div></section>}
+    {top.length>0&&<section className={"top-section"+(topCanScroll?" is-scrollable":" is-fitted")}><div className="top-rail-heading"><h2 className="title">Топ моделі</h2>{topCanScroll&&<div className="top-rail-controls"><button type="button" aria-label="Прокрутити вліво" onClick={()=>topRailRef.current?.scrollBy({left:-300,behavior:"smooth"})}>←</button><button type="button" aria-label="Прокрутити вправо" onClick={()=>topRailRef.current?.scrollBy({left:300,behavior:"smooth"})}>→</button></div>}</div><div className="top-viewport" ref={topRailRef}><div className="top-track">{top.map(p=>card(p,"-top"))}</div></div></section>}
     <h2 className="title" id="catalog">Каталог</h2>
     <div className={"catalog-tools"+(filtersOpen?"":" filters-collapsed")}>
       <button type="button" className="catalog-tools-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}><span>Фільтри та сортування</span><span>{filtersOpen?"Згорнути":"Розгорнути"} <span className="chevron">⌃</span></span></button>
