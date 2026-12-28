@@ -93,20 +93,23 @@ function updateFit(){
  else{title="Выглядит компактно";text="Корпус занимает меньшую часть ширины запястья и будет смотреться сдержанно."}
  $("fitTitle").textContent=title;$("fitText").textContent=text;
 }
-function processWatchImage(url){
+async function processWatchImage(url){
  const job=++imageJob,img=$("watchPhoto");
  img.hidden=false;$("emptyWatch").hidden=true;
  $("status").textContent="Убираем фон через API…";
- img.onload=()=>{
+ try{
+  const response=await fetch("/remove-background?url="+encodeURIComponent(url));
+  if(!response.ok)throw Error((await response.text()).slice(0,500)||("HTTP "+response.status));
+  const blob=await response.blob();
   if(job!==imageJob)return;
+  if(!blob.type.includes("image/png"))throw Error("API вернул не PNG: "+blob.type);
+  img.src=URL.createObjectURL(blob);
   $("status").textContent="Готово: фон удалён автоматически.";
- };
- img.onerror=()=>{
+ }catch(error){
   if(job!==imageJob)return;
   img.src=url;
-  $("status").textContent="API пока недоступен — показываем оригинал.";
- };
- img.src="/remove-background?url="+encodeURIComponent(url);
+  $("status").textContent="Ошибка удаления фона: "+error.message+" — показываем оригинал.";
+ }
 }
 function chooseProduct(item){
  selectedProduct=item;
