@@ -670,7 +670,8 @@ function App(){
       <div className="row"><span className="price">{money(p.price)}</span>
         <button className="main" disabled={!p.available} onClick={()=>add(p)}>{p.available?"До кошика":"Немає"}</button></div>
     </article>;
-  const top=TOP.map(c=>items.find(p=>p.code===c)).filter(p=>p&&p.available);\n  useEffect(()=>{const el=topRailRef.current;if(!el)return;const check=()=>setTopCanScroll(el.scrollWidth>el.clientWidth+2);check();const ro=new ResizeObserver(check);ro.observe(el);if(el.firstElementChild)ro.observe(el.firstElementChild);return()=>ro.disconnect()},[top.length]);
+  const top=TOP.map(c=>items.find(p=>p.code===c)).filter(p=>p&&p.available);
+  useEffect(()=>{const el=topRailRef.current;if(!el)return;const check=()=>setTopCanScroll(el.scrollWidth>el.clientWidth+2);check();const ro=new ResizeObserver(check);ro.observe(el);if(el.firstElementChild)ro.observe(el.firstElementChild);return()=>ro.disconnect()},[top.length]);
 
   return <div className="wrap">
     <div className="notice">Оплата накладеним платежем при отриманні. Жодних передоплат.</div>
