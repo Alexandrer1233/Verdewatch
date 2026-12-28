@@ -393,6 +393,41 @@ button:not(:disabled):active,.hero a:active{transform:scale(.97)}
  .top-track{gap:12px}
  .top-track>.card{flex-basis: min(72vw,228px);width:min(72vw,228px)}
 }
+
+/* Customer navigation, sticky catalog controls and responsive grid choices */
+.site-header{z-index:30}
+.header-nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.8vw,26px);min-width:0}
+.header-nav a{color:var(--ink);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.header-nav a:hover{color:var(--green)}
+.catalog-tools{position:sticky;top:76px;z-index:20;box-shadow:0 8px 20px rgba(10,25,17,.06);backdrop-filter:blur(12px)}
+.grid-view-controls{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.grid-view-controls>span{font-size:12px;color:var(--mute);margin-right:4px}
+.grid-view-controls button{padding:7px 13px;font-size:12px;background:var(--bg)}
+.grid-view-controls button.active{background:var(--green);color:var(--on);border-color:var(--green)}
+.catalog-grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr);max-width:680px}
+.customer-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
+.customer-info-card{min-width:0;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--soft);scroll-margin-top:160px}
+.customer-info-card h2{font-size:17px;line-height:1.45;margin:0 0 12px}
+.customer-info-card p:not(.eyebrow){font-size:13px;line-height:1.75;color:var(--mute)}
+.customer-info-card .eyebrow{margin:0 0 10px}
+.warranty-photo-placeholder{display:grid;place-items:center;min-height:120px;margin-top:14px;border:1px dashed var(--mute);border-radius:12px;color:var(--mute);font-size:12px}
+footer a{color:var(--green);font-weight:700}
+@media(max-width:900px){.header-nav{gap:10px}.header-nav a{font-size:10px}.customer-info{grid-template-columns:1fr 1fr}.customer-info-card:last-child{grid-column:1/-1}}
+@media(max-width:700px){
+ .site-header{display:flex;flex-wrap:wrap;gap:0 10px;padding:8px 12px 0;min-height:0}
+ .site-header .logo{min-height:42px}
+ .header-cart{min-height:40px;margin-left:auto}
+ .header-nav{order:3;width:100%;justify-content:flex-start;gap:18px;overflow-x:auto;padding:8px 0 11px;scrollbar-width:none}
+ .header-nav::-webkit-scrollbar{display:none}
+ .header-nav a{font-size:11px}
+ .catalog-tools{top:104px}
+ .customer-info{grid-template-columns:1fr;margin-top:42px}
+ .customer-info-card:last-child{grid-column:auto}
+ .customer-info-card{padding:20px}
+ .catalog-grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -577,7 +612,7 @@ function Dial(){
 function App(){
   const [items,setItems]=useState(SNAP), [open,setOpen]=useState(null);
   const topRailRef=useRef(null);
-  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24);
+  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
@@ -611,7 +646,7 @@ function App(){
 
   return <div className="wrap">
     <div className="notice">Оплата накладеним платежем при отриманні. Жодних передоплат.</div>
-    <header className="site-header"><a className="logo" href="#" aria-label="Verde Watch — на головну">Verde Watch</a><button className="header-cart" onClick={()=>setShowCart(true)}><span>Кошик</span><span className="cart-count">{cart.reduce((t,x)=>t+x.qty,0)}</span></button></header>
+    <header className="site-header"><a className="logo" href="#" aria-label="Verde Watch — на головну">Verde Watch</a><nav className="header-nav" aria-label="Інформація"><a href="#delivery">Доставка та оплата</a><a href="#warranty">Гарантія та повернення</a><a href="#original">Перевірка оригінальності</a><a href="https://t.me/swgshss" target="_blank" rel="noopener">Питання? Telegram</a></nav><button className="header-cart" onClick={()=>setShowCart(true)}><span>Кошик</span><span className="cart-count">{cart.reduce((t,x)=>t+x.qty,0)}</span></button></header>
     <section className="hero"><div>
       <p className="hero-kicker">VERDE WATCH · КОЛЕКЦІЯ ГОДИННИКІВ</p>
       <h1>Час виглядати впевнено</h1>
@@ -637,9 +672,14 @@ function App(){
         <label className="stock-filter"><input type="checkbox" checked={f.stock} onChange={e=>set("stock",e.target.checked)}/> Лише в наявності</label>
         <button type="button" className="reset-filters" onClick={()=>{setF({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true});setLimit(24)}}>Скинути фільтри</button>
       </div>
+      <div className="grid-view-controls" role="group" aria-label="Кількість годинників у ряд">
+        <span>Вигляд каталогу</span>
+        <button type="button" className={gridCols===2?"active":""} aria-pressed={gridCols===2} onClick={()=>setGridCols(2)}>2 в ряд</button>
+        <button type="button" className={gridCols===1?"active":""} aria-pressed={gridCols===1} onClick={()=>setGridCols(1)}>1 в ряд</button>
+      </div>
     </div>
     <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
-    <div className="grid">{list.slice(0,limit).map(card)}</div>
+    <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
     {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
     {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
     <section><h2 className="title">Що варто знати про годинник</h2><div className="info">
@@ -648,8 +688,14 @@ function App(){
       <div><b>Водозахист 3 ATM (30 м)</b>Витримує бризки та дощ. Плавати й приймати душ у такому годиннику не можна.</div>
       <div><b>Мінеральне скло</b>Міцніше за пластикове, але подряпини все ж можливі.</div>
     </div></section>
+    <section className="customer-info" aria-label="Інформація для покупців">
+      <div id="delivery" className="customer-info-card"><p className="eyebrow">ЗАМОВЛЕННЯ</p><h2>Доставка та оплата</h2><p>Відправляємо замовлення Новою поштою по Україні. Оплата — при отриманні, без передоплати. Перед оплатою ви можете оглянути посилку у відділенні відповідно до правил перевізника.</p></div>
+      <div id="warranty" className="customer-info-card"><p className="eyebrow">ПІСЛЯ ПОКУПКИ</p><h2>Гарантія та повернення</h2><p>Гарантійний строк і умови залежать від моделі та вказуються в картці товару. Питання щодо обміну чи повернення узгоджуються відповідно до законодавства України та стану товару.</p><div className="warranty-photo-placeholder">Фото гарантії буде додано</div></div>
+      <div id="original" className="customer-info-card"><p className="eyebrow">ПЕРЕВІРКА</p><h2>Як перевірити оригінальність</h2><p>Звірте модель та артикул на годиннику й упаковці з інформацією в замовленні. Для Casio також перевіряйте маркування, комплектність і гарантійні документи. Якщо маєте сумніви — напишіть нам до або після замовлення, допоможемо розібратися.</p></div>
+    </section>
     <footer>
       <p className="social">{Object.entries(SOCIAL).map(([n,u])=>u?<a key={n} href={u} target="_blank" rel="noopener">{n}</a>:<span key={n}>{n}</span>)}</p>
+      <p className="mute">Є питання? <a href="https://t.me/swgshss" target="_blank" rel="noopener">@swgshss</a></p>
       <p className="mute">© Verde Watch</p>
     </footer>
     {open&&<Product p={open} add={add} onClose={closeProduct}/>}
