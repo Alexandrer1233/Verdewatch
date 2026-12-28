@@ -6,6 +6,17 @@ const slug=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").r
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
+  if(path==="/image-proxy"&&request.method==="GET"){
+   const source=url.searchParams.get("url");
+   let imageUrl;
+   try{imageUrl=new URL(source)}catch{return new Response("Invalid image URL",{status:400})}
+   if(imageUrl.protocol!=="https:"||!["abertime.com.ua","www.abertime.com.ua"].includes(imageUrl.hostname))return new Response("Image host not allowed",{status:403});
+   const upstream=await fetch(imageUrl.toString(),{headers:{"Accept":"image/avif,image/webp,image/png,image/jpeg,*/*"}});
+   if(!upstream.ok)return new Response("Image unavailable",{status:502});
+   const type=upstream.headers.get("content-type")||"";
+   if(!type.startsWith("image/"))return new Response("Not an image",{status:415});
+   return new Response(upstream.body,{headers:{"Content-Type":type,"Cache-Control":"public, max-age=86400","X-Content-Type-Options":"nosniff"}});
+  }
   if(path==="/order"){
    if(request.method!=="POST")return Response.json({ok:false},{status:405});
    const d=await request.json().catch(()=>null),order=typeof d?.order==="string"?d.order.trim():"";
