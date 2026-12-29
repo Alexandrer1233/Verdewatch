@@ -958,17 +958,16 @@ footer a{color:var(--green);font-weight:700}
 }
 
 
-/* Desktop catalog: exactly five equal-width product columns; hide mobile column controls. */
+/* Desktop: restore the original responsive catalog grid and hide only the view selector. */
 @media (min-width:761px){
   .catalog-sidebar .grid-view-controls{display:none!important}
   .catalog-main .catalog-grid{
-    display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;
-    width:100%!important;
-    max-width:none!important;
+    grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))!important;
+    gap:32px 16px!important;
+    min-width:0!important;
+    width:auto!important;
   }
   .catalog-main .catalog-grid>.card{
-    width:100%!important;
     min-width:0!important;
     max-width:none!important;
   }
