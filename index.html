@@ -610,6 +610,11 @@ footer a{color:var(--green);font-weight:700}
   .catalog-tools-toggle{min-height:36px}
 }
 
+.wrist-fit-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.wrist-fit-filter label{font-weight:700}
+.wrist-fit-filter select{min-width:min(100%,310px);background:var(--bg);border-color:var(--line)}
+.wrist-fit-note{flex-basis:100%;font-size:12px;color:var(--mute)}
+@media(max-width:560px){.wrist-fit-filter{align-items:stretch;gap:8px}.wrist-fit-filter label{flex-basis:100%}.wrist-fit-filter select{width:100%;min-width:0}}
 </style>
 </head>
 <body>
@@ -681,6 +686,16 @@ function parse(text){
   });
 }
 const param=(p,k)=>p.params.find(x=>x[0]===k)?.[1];
+// Підбір за зап'ястям використовує лише точний діаметр із характеристик XML.
+const wristRanges={"15-16":[34,38],"16-17":[36,40],"17-18":[38,42],"18-19":[40,44]};
+const caseDiameter=p=>{
+  const entry=p.params.find(([name])=>/діаметр|diameter/i.test(name||""));
+  if(!entry)return null;
+  const value=String(entry[1]||"").trim().replace(",",".");
+  if(!/^\d+(?:\.\d+)?\s*(?:мм|mm)?$/i.test(value))return null;
+  const n=Number.parseFloat(value);
+  return Number.isFinite(n)?n:null;
+};
 const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
 
@@ -794,7 +809,7 @@ function Dial(){
 function App(){
   const [items,setItems]=useState(SNAP), [open,setOpen]=useState(null);
   const topRailRef=useRef(null);
-  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true), [topCanScroll,setTopCanScroll]=useState(false), [menuOpen,setMenuOpen]=useState(false), [headerScrolled,setHeaderScrolled]=useState(false);
+  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true), [topCanScroll,setTopCanScroll]=useState(false), [menuOpen,setMenuOpen]=useState(false), [headerScrolled,setHeaderScrolled]=useState(false);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
@@ -809,7 +824,7 @@ function App(){
   const list=useMemo(()=>{
     const q=f.q.toLowerCase();
     const r=items.filter(p=>(!f.stock||p.available)&&(!f.brand||p.brand===f.brand)&&
-      (!f.gender||param(p,"Стать")===f.gender)&&(f.min===""||p.price>=Number(f.min))&&(f.max===""||p.price<=Number(f.max))&&(p.name+" "+p.code).toLowerCase().includes(q));
+      (!f.gender||param(p,"Стать")===f.gender)&&(f.min===""||p.price>=Number(f.min))&&(f.max===""||p.price<=Number(f.max))&&(!f.wrist||(caseDiameter(p)!==null&&caseDiameter(p)>=wristRanges[f.wrist][0]&&caseDiameter(p)<=wristRanges[f.wrist][1]))&&(p.name+" "+p.code).toLowerCase().includes(q));
     if(f.sort) r.sort((a,b)=>f.sort==="up"?a.price-b.price:b.price-a.price);
     return r;
   },[items,f]);
@@ -855,7 +870,18 @@ function App(){
       <div className="filter-row">
         <div className="price-filter"><span>Ціна, грн</span><input inputMode="numeric" type="number" min="0" placeholder="Від" aria-label="Мінімальна ціна" value={f.min} onChange={e=>set("min",e.target.value)}/><span>—</span><input inputMode="numeric" type="number" min="0" placeholder="До" aria-label="Максимальна ціна" value={f.max} onChange={e=>set("max",e.target.value)}/></div>
         <label className="stock-filter"><input type="checkbox" checked={f.stock} onChange={e=>set("stock",e.target.checked)}/> Лише в наявності</label>
-        <button type="button" className="reset-filters" onClick={()=>{setF({q:"",brand:"",gender:"",sort:"",min:"",max:"",stock:true});setLimit(24)}}>Скинути фільтри</button>
+        <button type="button" className="reset-filters" onClick={()=>{setF({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true});setLimit(24)}}>Скинути фільтри</button>
+      </div>
+      <div className="wrist-fit-filter">
+        <label htmlFor="wrist-size">Підібрати за обхватом зап’ястя</label>
+        <select id="wrist-size" aria-label="Обхват зап’ястя" value={f.wrist} onChange={e=>set("wrist",e.target.value)}>
+          <option value="">Оберіть свій розмір</option>
+          <option value="15-16">15–16 см · корпус 34–38 мм</option>
+          <option value="16-17">16–17 см · корпус 36–40 мм</option>
+          <option value="17-18">17–18 см · корпус 38–42 мм</option>
+          <option value="18-19">18–19 см · корпус 40–44 мм</option>
+        </select>
+        {f.wrist&&<span className="wrist-fit-note">Показані лише моделі з указаним у характеристиках діаметром корпусу в цьому діапазоні.</span>}
       </div>
       <div className="grid-view-controls" role="group" aria-label="Кількість годинників у ряд">
         <span>Вигляд каталогу</span>
