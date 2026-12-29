@@ -665,6 +665,55 @@ footer a{color:var(--green);font-weight:700}
 }
 @media(prefers-reduced-motion:reduce){.catalog-sidebar{transition:none!important}}
 
+
+/* Mobile filter drawer: keep every control inside the panel and make the wrist picker a readable inline section */
+@media(max-width:760px){
+ .catalog-sidebar,
+ .catalog-layout.filters-open .catalog-sidebar{
+   box-sizing:border-box!important;
+   width:min(360px,calc(100vw - 20px))!important;
+   max-width:calc(100vw - 20px)!important;
+   height:100vh!important;
+   height:100dvh!important;
+   padding:18px 16px calc(28px + env(safe-area-inset-bottom))!important;
+   overflow-x:hidden!important;
+   overflow-y:auto!important;
+   overscroll-behavior:contain;
+   scrollbar-width:thin;
+ }
+ .catalog-sidebar *,
+ .catalog-sidebar *::before,
+ .catalog-sidebar *::after{box-sizing:border-box}
+ .catalog-sidebar-heading{position:sticky;top:-18px;z-index:3;background:var(--bg);padding:8px 0 14px}
+ .catalog-tools,.catalog-tools .bar,.catalog-tools .filter-row,
+ .catalog-tools .price-filter,.catalog-tools .wrist-fit-filter,
+ .catalog-tools .wrist-fit-filter>summary,
+ .catalog-tools .wrist-fit-popover{width:100%;min-width:0;max-width:100%}
+ .catalog-tools .bar input,
+ .catalog-tools .bar select,
+ .catalog-tools .price-filter input,
+ .catalog-tools .wrist-fit-popover select{width:100%;min-width:0;max-width:100%}
+ .catalog-tools .price-filter{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+ .catalog-tools .wrist-fit-filter{display:block;margin:14px 0 0}
+ .catalog-tools .wrist-fit-filter>summary{white-space:normal;min-height:50px;align-items:center;gap:10px}
+ .catalog-tools .wrist-fit-popover{
+   position:relative!important;
+   inset:auto!important;
+   display:grid!important;
+   width:100%!important;
+   max-width:100%!important;
+   margin:8px 0 0!important;
+   padding:14px!important;
+   overflow:visible!important;
+   border:1px solid var(--line);
+   border-radius:12px;
+   background:var(--soft)!important;
+   box-shadow:none!important;
+ }
+ .catalog-tools .wrist-fit-popover label{display:block;line-height:1.4}
+ .catalog-tools .wrist-fit-popover select{min-height:46px}
+}
+
 </style>
 </head>
 <body>
