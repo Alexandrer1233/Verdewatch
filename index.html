@@ -1044,20 +1044,26 @@ function parse(text){
   });
 }
 const param=(p,k)=>p.params.find(x=>x[0]===k)?.[1];
-// Тестові рекомендовані діапазони діаметра корпусу за обхватом зап’ястя.
-// Це орієнтир для первинного підбору, а не точна гарантія посадки:
-// без lug-to-lug та ширини верхньої площини зап’ястя оцінка приблизна.
-const wristRanges={"15-16":[36,37],"16-17":[37,39],"17-18":[38,41],"18-19":[40,43]};
-const caseDiameter=p=>{
-  const params=p.params||[];
-  const entry=params.find(([name])=>/^(діаметр корпусу|diameter(?: of)? (?:the )?case)/i.test(String(name||"").trim()))
-    ||params.find(([name])=>/^ширина без заводної голівки/i.test(String(name||"").trim()));
+// Орієнтовні межі посадки за обхватом зап’ястя.
+// width — ширина корпусу без заводної голівки; lengthMax — максимальна
+// висота корпусу (ймовірний аналог довжини lug-to-lug за даними постачальника).
+const wristRanges={
+  "15-16":{width:[36,37],lengthMax:44},
+  "16-17":{width:[37,39],lengthMax:46},
+  "17-18":{width:[38,41],lengthMax:49},
+  "18-19":{width:[40,43],lengthMax:52}
+};
+const dimensionMm=(p,pattern)=>{
+  const entry=(p.params||[]).find(([name])=>pattern.test(String(name||"").trim()));
   if(!entry)return null;
   const value=String(entry[1]||"").trim().replace(",",".");
   if(!/^\d+(?:\.\d+)?\s*(?:мм|mm)?$/i.test(value))return null;
   const n=Number.parseFloat(value);
   return Number.isFinite(n)&&n>0?n:null;
 };
+const caseDiameter=p=>dimensionMm(p,/^(діаметр корпусу|diameter(?: of)? (?:the )?case)/i)
+  ??dimensionMm(p,/^ширина без заводної голівки/i);
+const caseLength=p=>dimensionMm(p,/^висота корпуса/i);
 const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
 
@@ -1186,7 +1192,7 @@ function App(){
   const list=useMemo(()=>{
     const q=f.q.toLowerCase();
     const r=items.filter(p=>(!f.stock||p.available)&&(!f.brand||p.brand===f.brand)&&
-      (!f.gender||param(p,"Стать")===f.gender)&&(f.min===""||p.price>=Number(f.min))&&(f.max===""||p.price<=Number(f.max))&&(!f.wrist||(caseDiameter(p)!==null&&caseDiameter(p)>=wristRanges[f.wrist][0]&&caseDiameter(p)<=wristRanges[f.wrist][1]))&&(p.name+" "+p.code).toLowerCase().includes(q));
+      (!f.gender||param(p,"Стать")===f.gender)&&(f.min===""||p.price>=Number(f.min))&&(f.max===""||p.price<=Number(f.max))&&(!f.wrist||(caseDiameter(p)!==null&&caseLength(p)!==null&&caseDiameter(p)>=wristRanges[f.wrist].width[0]&&caseDiameter(p)<=wristRanges[f.wrist].width[1]&&caseLength(p)<=wristRanges[f.wrist].lengthMax))&&(p.name+" "+p.code).toLowerCase().includes(q));
     if(f.sort) r.sort((a,b)=>f.sort==="up"?a.price-b.price:b.price-a.price);
     return r;
   },[items,f]);
@@ -1242,12 +1248,12 @@ function App(){
           <label htmlFor="wrist-size">Обхват зап’ястя</label>
           <select id="wrist-size" aria-label="Обхват зап’ястя" value={f.wrist} onChange={e=>set("wrist",e.target.value)}>
             <option value="">Оберіть розмір</option>
-            <option value="15-16">15–16 см · рекомендовано 36–37 мм</option>
-            <option value="16-17">16–17 см · рекомендовано 37–39 мм</option>
-            <option value="17-18">17–18 см · рекомендовано 38–41 мм</option>
-            <option value="18-19">18–19 см · рекомендовано 40–43 мм</option>
+            <option value="15-16">15–16 см · ширина 36–37 мм, висота до 44 мм</option>
+            <option value="16-17">16–17 см · ширина 37–39 мм, висота до 46 мм</option>
+            <option value="17-18">17–18 см · ширина 38–41 мм, висота до 49 мм</option>
+            <option value="18-19">18–19 см · ширина 40–43 мм, висота до 52 мм</option>
           </select>
-          {f.wrist&&<span className="wrist-fit-note">Показуємо моделі з рекомендованим діаметром корпусу. Це орієнтир: посадка також залежить від форми корпусу та довжини від вушка до вушка.</span>}
+          {f.wrist&&<span className="wrist-fit-note">Підбираємо за шириною корпусу та його висотою. Висота з каталогу постачальника — орієнтовний аналог довжини від вушка до вушка, а не підтверджений точний L2L. Форма корпусу теж впливає на посадку.</span>}
         </div>
       </details>
       <div className="grid-view-controls" role="group" aria-label="Кількість годинників у ряд">
@@ -1262,7 +1268,7 @@ function App(){
         <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
         <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
         {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
-        {!list.length&&f.wrist&&<p className="wrist-fit-note">У фіді постачальника точний діаметр корпусу зазначений лише для {items.filter(p=>caseDiameter(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&p.available).length}. Інші моделі не додаємо до підбору без підтвердженого розміру.</p>}
+        {!list.length&&f.wrist&&<p className="wrist-fit-note">Для підбору потрібні обидва розміри — ширина та висота корпусу. У фіді вони є для {items.filter(p=>caseDiameter(p)!==null&&caseLength(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&caseLength(p)!==null&&p.available).length}.</p>}
         {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
       </div>
     </div>
