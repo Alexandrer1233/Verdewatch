@@ -611,11 +611,368 @@ footer a{color:var(--green);font-weight:700}
   .catalog-tools-toggle{min-height:36px}
 }
 
-.wrist-fit-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
-.wrist-fit-filter label{font-weight:700}
-.wrist-fit-filter select{min-width:min(100%,310px);background:var(--bg);border-color:var(--line)}
-.wrist-fit-note{flex-basis:100%;font-size:12px;color:var(--mute)}
-@media(max-width:560px){.wrist-fit-filter{align-items:stretch;gap:8px}.wrist-fit-filter label{flex-basis:100%}.wrist-fit-filter select{width:100%;min-width:0}}
+.wrist-fit-filter{position:relative;display:inline-flex;align-items:center;margin:0;padding:0;border:0;background:transparent}
+.wrist-fit-filter>summary{list-style:none;cursor:pointer;white-space:nowrap;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px;font-weight:650}
+.wrist-fit-filter>summary::-webkit-details-marker{display:none}
+.wrist-fit-filter>summary:after{content:"⌄";margin-left:9px;color:var(--mute)}
+.wrist-fit-popover{position:absolute;z-index:30;top:calc(100% + 8px);right:0;width:min(320px,calc(100vw - 36px));display:grid;gap:9px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 12px 34px rgba(0,0,0,.13)}
+.wrist-fit-popover label{font-size:13px;font-weight:700}
+.wrist-fit-popover select{width:100%;min-width:0;background:var(--bg);border-color:var(--line)}
+.wrist-fit-note{font-size:12px;color:var(--mute)}
+@media(max-width:560px){.wrist-fit-filter{width:auto}.wrist-fit-popover{right:auto;left:0}}
+
+/* Slide-out catalog filters: desktop pushes the product grid, mobile overlays it */
+.catalog-layout{display:flex;align-items:flex-start;gap:0;min-width:0}
+.catalog-layout.filters-open{gap:24px}
+.catalog-sidebar{box-sizing:border-box;position:absolute;flex:0 0 0;width:0;min-width:0;min-height:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateX(-18px);pointer-events:none;transition:flex-basis .32s cubic-bezier(.2,.7,.2,1),width .32s ease,opacity .22s ease,transform .3s ease,visibility .3s}
+.catalog-layout.filters-open .catalog-sidebar{position:relative;flex:0 0 280px;width:280px;opacity:1;visibility:visible;transform:translateX(0);pointer-events:auto}
+.catalog-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 18px;border-bottom:1px solid var(--line)}
+.catalog-sidebar-heading .eyebrow{margin:0 0 5px;font-size:9px}
+.catalog-sidebar-heading h2{margin:0;font-size:21px}
+.catalog-sidebar-close{width:36px;height:36px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.catalog-tools{position:static!important;top:auto!important;z-index:auto!important;margin:14px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible}
+.catalog-tools .bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.catalog-tools .bar input[type=search]{grid-column:auto}
+.catalog-tools .filter-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.catalog-tools .price-filter{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:7px}
+.catalog-tools .price-filter input{width:100%;min-width:0}
+.catalog-tools .wrist-fit-filter{display:flex;margin-top:14px}
+.catalog-tools .wrist-fit-filter>summary{width:100%;display:flex;justify-content:space-between}
+.catalog-tools .wrist-fit-popover{left:0;right:auto;width:100%}
+.catalog-tools .grid-view-controls{display:flex;flex-wrap:wrap}
+.catalog-main{flex:1 1 0%;width:0;min-width:0}
+.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px}
+.open-filters-button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 17px;border-radius:12px;background:var(--green);border-color:var(--green);color:var(--on);font-weight:700}
+.filter-icon{font-size:18px;line-height:1}
+.filter-button-arrow{opacity:.72}
+.catalog-toolbar-hint{font-size:12px;color:var(--mute)}
+.catalog-toolbar-hint b{color:var(--ink)}
+.catalog-main .results-count{display:none}
+.catalog-grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:32px 16px;min-width:0}
+.catalog-grid .card{min-width:0}
+.catalog-grid .card .main{padding:9px 12px}
+@media(max-width:760px){
+ .catalog-layout,.catalog-layout.filters-open{display:block}
+ .catalog-sidebar{box-sizing:border-box;flex:none;width:min(340px,88vw);position:fixed;z-index:150;left:0;top:0;bottom:0;width:min(340px,88vw);padding:22px 18px 30px;background:var(--bg);box-shadow:12px 0 35px rgba(0,0,0,.16);overflow-y:auto;overscroll-behavior:contain;opacity:1;visibility:visible;transform:translateX(-110%);pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+ .catalog-layout.filters-open .catalog-sidebar{width:min(340px,88vw);transform:translateX(0);pointer-events:auto}
+ .catalog-tools .wrist-fit-filter{flex-direction:column}
+ .catalog-tools .wrist-fit-popover{position:static;display:grid;width:100%;margin-top:8px;box-shadow:none;background:transparent}
+ .catalog-toolbar{margin:18px 0 14px}
+ .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px}
+ .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
+ .catalog-sidebar-close{position:sticky;top:0}
+}
+@media(prefers-reduced-motion:reduce){.catalog-sidebar{transition:none!important}}
+
+
+/* Clean mobile catalog + filter drawer layout */
+@media(max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .catalog-layout,.catalog-layout.filters-open{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  /* Critical: desktop flex sizing set width:0; reset it on mobile */
+  .catalog-main{
+    display:block!important;
+    flex:none!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+  }
+  .catalog-toolbar{width:100%;min-width:0;margin:18px 0 14px}
+  .catalog-grid{
+    display:grid!important;
+    width:100%!important;
+    min-width:0!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:26px 10px!important;
+  }
+  .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)!important}
+  .catalog-grid>.card{min-width:0;max-width:100%}
+
+  .catalog-sidebar,
+  .catalog-layout.filters-open .catalog-sidebar{
+    position:fixed!important;
+    z-index:150!important;
+    inset:0 auto 0 0!important;
+    display:block!important;
+    box-sizing:border-box!important;
+    width:min(360px,calc(100vw - 24px))!important;
+    max-width:calc(100vw - 24px)!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100vh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:18px 16px calc(40px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain;
+    background:var(--bg)!important;
+    box-shadow:12px 0 35px rgba(0,0,0,.22)!important;
+    opacity:1!important;
+    visibility:hidden!important;
+    transform:translateX(-105%)!important;
+    pointer-events:none!important;
+    transition:transform .28s ease,visibility .28s ease!important;
+  }
+  .catalog-layout.filters-open .catalog-sidebar{
+    visibility:visible!important;
+    transform:translateX(0)!important;
+    pointer-events:auto!important;
+  }
+  .catalog-sidebar *{min-width:0}
+  .catalog-sidebar-heading{
+    position:sticky!important;
+    top:-18px!important;
+    z-index:4!important;
+    display:flex!important;
+    align-items:center!important;
+    background:var(--bg)!important;
+    padding:8px 0 14px!important;
+  }
+  .catalog-sidebar-close{flex:0 0 42px;position:static!important}
+  .catalog-sidebar .catalog-tools{
+    position:static!important;
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:14px 0 0!important;
+    padding:0 0 18px!important;
+    overflow:visible!important;
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    backdrop-filter:none!important;
+  }
+  .catalog-sidebar .catalog-tools .bar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;
+    width:100%!important;
+  }
+  .catalog-sidebar .catalog-tools .bar input,
+  .catalog-sidebar .catalog-tools .bar select{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:46px;
+    box-sizing:border-box!important;
+  }
+  .catalog-sidebar .filter-row{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:12px!important;
+    width:100%!important;
+    margin-top:14px!important;
+  }
+  .catalog-sidebar .price-filter{
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)!important;
+    align-items:center!important;
+    gap:7px!important;
+    width:100%!important;
+  }
+  .catalog-sidebar .price-filter input{
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .catalog-sidebar .stock-filter{align-self:flex-start}
+  .catalog-sidebar .reset-filters{width:100%!important;margin:0!important}
+  .catalog-sidebar .wrist-fit-filter{
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    margin:14px 0 0!important;
+    overflow:visible!important;
+  }
+  .catalog-sidebar .wrist-fit-filter>summary{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    min-height:52px!important;
+    box-sizing:border-box!important;
+    white-space:normal!important;
+    gap:10px;
+  }
+  .catalog-sidebar .wrist-fit-filter[open] .wrist-fit-popover{
+    position:static!important;
+    inset:auto!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    box-sizing:border-box!important;
+    margin:8px 0 0!important;
+    padding:14px!important;
+    overflow:visible!important;
+    border:1px solid var(--line)!important;
+    border-radius:12px!important;
+    background:var(--soft)!important;
+    box-shadow:none!important;
+  }
+  .catalog-sidebar .wrist-fit-popover select{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:46px!important;
+    box-sizing:border-box!important;
+  }
+  .catalog-sidebar .grid-view-controls{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    gap:8px!important;
+    width:100%!important;
+    margin:16px 0 8px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .catalog-sidebar{transition:none!important}
+}
+
+
+
+/* Desktop only: let the wrist-fit popover extend beyond the sidebar instead of clipping it */
+@media(min-width:761px){
+  .catalog-layout,
+  .catalog-layout.filters-open,
+  .catalog-layout.filters-open .catalog-sidebar{
+    overflow:visible!important;
+  }
+  .catalog-sidebar{
+    min-width:0;
+  }
+  .catalog-sidebar .catalog-tools{
+    overflow:visible!important;
+    padding:0 0 14px!important;
+  }
+  .catalog-sidebar .wrist-fit-filter{
+    position:relative!important;
+    overflow:visible!important;
+  }
+  .catalog-sidebar .wrist-fit-filter[open]{
+    z-index:90!important;
+  }
+  .catalog-sidebar .wrist-fit-popover{
+    position:absolute!important;
+    z-index:100!important;
+    top:calc(100% + 8px)!important;
+    left:0!important;
+    right:auto!important;
+    width:280px!important;
+    max-width:min(320px,calc(100vw - 40px))!important;
+    display:grid!important;
+    overflow:visible!important;
+    margin:0!important;
+    background:var(--bg)!important;
+    box-shadow:0 14px 36px rgba(0,0,0,.28)!important;
+  }
+}
+
+
+/* Header tablet breakpoint: use the burger menu at 820px and below */
+@media(max-width:820px){
+  .site-header{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:10px!important;
+    min-height:58px!important;
+    padding:8px 16px!important;
+  }
+  .site-header.is-scrolled{
+    min-height:58px!important;
+    padding:8px 16px!important;
+  }
+  .site-header .logo{
+    order:1!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+  }
+  .site-header .header-cart{
+    order:2!important;
+    flex:0 0 auto!important;
+    margin-left:auto!important;
+  }
+  .site-header .mobile-menu-toggle{
+    display:flex!important;
+    order:3!important;
+    flex:0 0 40px!important;
+    width:40px!important;
+    height:40px!important;
+    padding:9px 7px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    border:0!important;
+    background:transparent!important;
+    color:var(--ink)!important;
+  }
+  .site-header .mobile-menu-toggle span{
+    display:block!important;
+    width:23px!important;
+    height:2px!important;
+    background:currentColor!important;
+    border-radius:2px!important;
+  }
+  .site-header .header-nav{
+    display:none!important;
+    position:absolute!important;
+    order:4!important;
+    top:100%!important;
+    left:0!important;
+    right:0!important;
+    z-index:130!important;
+    width:100%!important;
+    padding:10px 16px 16px!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:0!important;
+    background:var(--bg)!important;
+    border:1px solid var(--line)!important;
+    border-top:0!important;
+    box-shadow:0 12px 22px rgba(0,0,0,.16)!important;
+  }
+  .site-header .header-nav.is-open{display:flex!important}
+  .site-header .header-nav a{
+    display:block!important;
+    padding:13px 4px!important;
+    font-size:13px!important;
+    white-space:normal!important;
+    border-bottom:1px solid var(--line)!important;
+  }
+  .site-header .header-nav a:last-child{border-bottom:0!important}
+}
+
+
+/* Desktop: restore the original responsive catalog grid and hide only the view selector. */
+@media (min-width:761px){
+  .catalog-sidebar .grid-view-controls{display:none!important}
+  .catalog-main .catalog-grid{
+    grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))!important;
+    gap:32px 16px!important;
+    min-width:0!important;
+    width:auto!important;
+  }
+  .catalog-main .catalog-grid>.card{
+    min-width:0!important;
+    max-width:none!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -813,7 +1170,7 @@ function Dial(){
 function App(){
   const [items,setItems]=useState(SNAP), [open,setOpen]=useState(null);
   const topRailRef=useRef(null);
-  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true), [topCanScroll,setTopCanScroll]=useState(false), [menuOpen,setMenuOpen]=useState(false), [headerScrolled,setHeaderScrolled]=useState(false);
+  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(false), [topCanScroll,setTopCanScroll]=useState(false), [menuOpen,setMenuOpen]=useState(false), [headerScrolled,setHeaderScrolled]=useState(false);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
@@ -862,8 +1219,10 @@ function App(){
     </div>
     {top.length>0&&<section className={"top-section"+(topCanScroll?" is-scrollable":" is-fitted")}><div className="top-rail-heading"><h2 className="title">Топ моделі</h2>{topCanScroll&&<div className="top-rail-controls"><button type="button" aria-label="Прокрутити вліво" onClick={()=>topRailRef.current?.scrollBy({left:-300,behavior:"smooth"})}>←</button><button type="button" aria-label="Прокрутити вправо" onClick={()=>topRailRef.current?.scrollBy({left:300,behavior:"smooth"})}>→</button></div>}</div><div className="top-viewport" ref={topRailRef}><div className="top-track">{top.map(p=>card(p,"-top"))}</div></div></section>}
     <h2 className="title" id="catalog">Каталог</h2>
-    <div className={"catalog-tools"+(filtersOpen?"":" filters-collapsed")}>
-      <button type="button" className="catalog-tools-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}><span>Фільтри та сортування</span><span>{filtersOpen?"Згорнути":"Розгорнути"} <span className="chevron">⌃</span></span></button>
+    <div className={"catalog-layout"+(filtersOpen?" filters-open":"")}>
+      <aside className="catalog-sidebar" aria-label="Фільтри каталогу">
+        <div className="catalog-sidebar-heading"><div><p className="eyebrow">VERDE WATCH</p><h2>Фільтри</h2></div><button type="button" className="catalog-sidebar-close" aria-label="Закрити фільтри" onClick={()=>setFiltersOpen(false)}>×</button></div>
+      <div className="catalog-tools">
       <div className="bar">
         <input type="search" placeholder="Пошук за моделлю, назвою або артикулом" aria-label="Пошук" value={f.q} onChange={e=>set("q",e.target.value)}/>
         <select aria-label="Бренд" value={f.brand} onChange={e=>set("brand",e.target.value)}>{options("Усі бренди",items.map(p=>p.brand))}</select>
@@ -876,28 +1235,36 @@ function App(){
         <label className="stock-filter"><input type="checkbox" checked={f.stock} onChange={e=>set("stock",e.target.checked)}/> Лише в наявності</label>
         <button type="button" className="reset-filters" onClick={()=>{setF({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true});setLimit(24)}}>Скинути фільтри</button>
       </div>
-      <div className="wrist-fit-filter">
-        <label htmlFor="wrist-size">Підібрати за обхватом зап’ястя</label>
-        <select id="wrist-size" aria-label="Обхват зап’ястя" value={f.wrist} onChange={e=>set("wrist",e.target.value)}>
-          <option value="">Оберіть свій розмір</option>
-          <option value="15-16">15–16 см · корпус 34–38 мм</option>
-          <option value="16-17">16–17 см · корпус 36–40 мм</option>
-          <option value="17-18">17–18 см · корпус 38–42 мм</option>
-          <option value="18-19">18–19 см · корпус 40–44 мм</option>
-        </select>
-        {f.wrist&&<span className="wrist-fit-note">Показані моделі з точним діаметром корпусу або шириною без заводної голівки в цьому діапазоні.</span>}
-      </div>
+      <details className="wrist-fit-filter">
+        <summary>{f.wrist?("Зап’ястя: "+f.wrist+" см"):"Підібрати за зап’ястям"}</summary>
+        <div className="wrist-fit-popover">
+          <label htmlFor="wrist-size">Обхват зап’ястя</label>
+          <select id="wrist-size" aria-label="Обхват зап’ястя" value={f.wrist} onChange={e=>set("wrist",e.target.value)}>
+            <option value="">Оберіть розмір</option>
+            <option value="15-16">15–16 см · корпус 34–38 мм</option>
+            <option value="16-17">16–17 см · корпус 36–40 мм</option>
+            <option value="17-18">17–18 см · корпус 38–42 мм</option>
+            <option value="18-19">18–19 см · корпус 40–44 мм</option>
+          </select>
+          {f.wrist&&<span className="wrist-fit-note">Підбір за точними розмірами з характеристик годинника.</span>}
+        </div>
+      </details>
       <div className="grid-view-controls" role="group" aria-label="Кількість годинників у ряд">
         <span>Вигляд каталогу</span>
         <button type="button" className={gridCols===2?"active":""} aria-pressed={gridCols===2} onClick={()=>setGridCols(2)}>2 в ряд</button>
         <button type="button" className={gridCols===1?"active":""} aria-pressed={gridCols===1} onClick={()=>setGridCols(1)}>1 в ряд</button>
       </div>
+      </div>
+      </aside>
+      <div className="catalog-main">
+        <div className="catalog-toolbar"><button type="button" className="open-filters-button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}><span className="filter-icon">☷</span> Фільтри <span className="filter-button-arrow">{filtersOpen?"←":"→"}</span></button><span className="catalog-toolbar-hint">Знайдено: <b>{list.length}</b> моделей</span></div>
+        <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
+        <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
+        {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
+        {!list.length&&f.wrist&&<p className="wrist-fit-note">У фіді постачальника точний діаметр корпусу зазначений лише для {items.filter(p=>caseDiameter(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&p.available).length}. Інші моделі не додаємо до підбору без підтвердженого розміру.</p>}
+        {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
+      </div>
     </div>
-    <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
-    <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
-    {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
-    {!list.length&&f.wrist&&<p className="wrist-fit-note">У фіді постачальника точний діаметр корпусу зазначений лише для {items.filter(p=>caseDiameter(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&p.available).length}. Інші моделі не додаємо до підбору без підтвердженого розміру.</p>}
-    {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
     <section><h2 className="title">Що варто знати про годинник</h2><div className="info">
       <div><b>Кварцовий механізм</b>Працює від батарейки, точний і не потребує заводу.</div>
       <div><b>Механічний механізм</b>Працює без батарейки, енергію дає пружина.</div>
