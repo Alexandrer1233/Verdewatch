@@ -957,6 +957,16 @@ footer a{color:var(--green);font-weight:700}
   .site-header .header-nav a:last-child{border-bottom:0!important}
 }
 
+
+/* Desktop catalog: hide mobile-only column controls and use available width. */
+@media (min-width:761px){
+  .catalog-sidebar .grid-view-controls{display:none!important}
+  .catalog-main .catalog-grid{
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important;
+    width:100%;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1274,9 +1284,3 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </body>
 </html>
 
-
-
-/* Desktop: remove the catalog grid-density controls from the filter panel. */
-@media (min-width:761px){
-  .catalog-sidebar .grid-view-controls{display:none!important}
-}
