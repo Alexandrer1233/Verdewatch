@@ -6,6 +6,58 @@ const slug=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").r
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
+  if(path==="/remove-background"&&request.method==="GET"){
+   const source=url.searchParams.get("url");
+   let imageUrl;
+   try{imageUrl=new URL(source)}catch{return new Response("Invalid image URL",{status:400})}
+   if(imageUrl.protocol!=="https:"||!["abertime.com.ua","www.abertime.com.ua"].includes(imageUrl.hostname))return new Response("Image host not allowed",{status:403});
+   if(!env.CUTOUTLABS_API_KEY)return new Response("Background removal API key is not configured",{status:503});
+   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(imageUrl.toString()));
+   const cacheId=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+   const cacheKey=new Request(url.origin+"/__background-cache/"+cacheId);
+   const cache=caches.default;
+   const cached=await cache.match(cacheKey);
+   if(cached){
+    const headers=new Headers(cached.headers);headers.set("X-Background-Cache","HIT");
+    return new Response(cached.body,{status:cached.status,headers});
+   }
+   const original=await fetch(imageUrl.toString(),{headers:{"Accept":"image/avif,image/webp,image/png,image/jpeg,*/*"}});
+   if(!original.ok)return new Response("Source image unavailable",{status:502});
+   const contentType=(original.headers.get("content-type")||"").split(";")[0].toLowerCase();
+   if(!["image/jpeg","image/png","image/webp"].includes(contentType))return new Response("Unsupported source image type",{status:415});
+   const declaredSize=Number(original.headers.get("content-length")||0);
+   if(declaredSize>12*1024*1024)return new Response("Source image is too large",{status:413});
+   const sourceBytes=await original.arrayBuffer();
+   if(sourceBytes.byteLength>12*1024*1024)return new Response("Source image is too large",{status:413});
+   const extension=contentType==="image/jpeg"?"jpg":contentType==="image/webp"?"webp":"png";
+   const form=new FormData();
+   form.append("image_file",new Blob([sourceBytes],{type:contentType}),"watch."+extension);
+   form.append("size","auto");
+   form.append("format","png");
+   const result=await fetch("https://api.cutoutlabs.com/v1.0/removebg",{
+    method:"POST",
+    headers:{"X-Api-Key":env.CUTOUTLABS_API_KEY,"Accept":"image/png"},
+    body:form
+   });
+   if(!result.ok){const errorBody=await result.text().catch(()=>"");return new Response("Cutout Labs API error "+result.status+": "+errorBody.slice(0,700),{status:502,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});}
+   const resultType=(result.headers.get("content-type")||"").toLowerCase();
+   if(!resultType.includes("image/png"))return new Response("Cutout Labs did not return a PNG image",{status:502});
+   const bytes=await result.arrayBuffer();
+   const response=new Response(bytes,{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff","X-Background-Cache":"MISS"}});
+   await cache.put(cacheKey,response.clone());
+   return response;
+  }
+  if(path==="/image-proxy"&&request.method==="GET"){
+   const source=url.searchParams.get("url");
+   let imageUrl;
+   try{imageUrl=new URL(source)}catch{return new Response("Invalid image URL",{status:400})}
+   if(imageUrl.protocol!=="https:"||!["abertime.com.ua","www.abertime.com.ua"].includes(imageUrl.hostname))return new Response("Image host not allowed",{status:403});
+   const upstream=await fetch(imageUrl.toString(),{headers:{"Accept":"image/avif,image/webp,image/png,image/jpeg,*/*"}});
+   if(!upstream.ok)return new Response("Image unavailable",{status:502});
+   const type=upstream.headers.get("content-type")||"";
+   if(!type.startsWith("image/"))return new Response("Not an image",{status:415});
+   return new Response(upstream.body,{headers:{"Content-Type":type,"Cache-Control":"public, max-age=86400","X-Content-Type-Options":"nosniff"}});
+  }
   if(path==="/order"){
    if(request.method!=="POST")return Response.json({ok:false},{status:405});
    const d=await request.json().catch(()=>null),order=typeof d?.order==="string"?d.order.trim():"";
