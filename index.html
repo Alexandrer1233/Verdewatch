@@ -958,12 +958,19 @@ footer a{color:var(--green);font-weight:700}
 }
 
 
-/* Desktop catalog: hide mobile-only column controls and use available width. */
+/* Desktop catalog: exactly five equal-width product columns; hide mobile column controls. */
 @media (min-width:761px){
   .catalog-sidebar .grid-view-controls{display:none!important}
   .catalog-main .catalog-grid{
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important;
-    width:100%;
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  .catalog-main .catalog-grid>.card{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
   }
 }
 
