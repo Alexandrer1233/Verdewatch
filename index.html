@@ -599,7 +599,8 @@ footer a{color:var(--green);font-weight:700}
 /* Collapse filters on every screen size, not only mobile */
 .catalog-tools.filters-collapsed .bar,
 .catalog-tools.filters-collapsed .filter-row,
-.catalog-tools.filters-collapsed .grid-view-controls{
+.catalog-tools.filters-collapsed .grid-view-controls,
+.catalog-tools.filters-collapsed .wrist-fit-filter{
   display:none!important;
 }
 .catalog-tools.filters-collapsed{
@@ -892,6 +893,7 @@ function App(){
     <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
     <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
     {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
+    {!list.length&&f.wrist&&<p className="wrist-fit-note">У фіді постачальника точний діаметр корпусу зазначений лише для {items.filter(p=>caseDiameter(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&p.available).length}. Інші моделі не додаємо до підбору без підтвердженого розміру.</p>}
     {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
     <section><h2 className="title">Що варто знати про годинник</h2><div className="info">
       <div><b>Кварцовий механізм</b>Працює від батарейки, точний і не потребує заводу.</div>
