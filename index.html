@@ -620,6 +620,49 @@ footer a{color:var(--green);font-weight:700}
 .wrist-fit-popover select{width:100%;min-width:0;background:var(--bg);border-color:var(--line)}
 .wrist-fit-note{font-size:12px;color:var(--mute)}
 @media(max-width:560px){.wrist-fit-filter{width:auto}.wrist-fit-popover{right:auto;left:0}}
+
+/* Slide-out catalog filters: desktop pushes the product grid, mobile overlays it */
+.catalog-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;min-width:0;transition:grid-template-columns .32s cubic-bezier(.2,.7,.2,1),gap .32s ease}
+.catalog-layout.filters-open{grid-template-columns:minmax(250px,290px) minmax(0,1fr);gap:24px}
+.catalog-sidebar{min-width:0;min-height:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateX(-18px);pointer-events:none;transition:opacity .22s ease,transform .3s ease,visibility .3s}
+.catalog-layout.filters-open .catalog-sidebar{opacity:1;visibility:visible;transform:translateX(0);pointer-events:auto}
+.catalog-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 18px;border-bottom:1px solid var(--line)}
+.catalog-sidebar-heading .eyebrow{margin:0 0 5px;font-size:9px}
+.catalog-sidebar-heading h2{margin:0;font-size:21px}
+.catalog-sidebar-close{width:36px;height:36px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.catalog-tools{position:static!important;top:auto!important;z-index:auto!important;margin:14px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible}
+.catalog-tools .bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.catalog-tools .bar input[type=search]{grid-column:auto}
+.catalog-tools .filter-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.catalog-tools .price-filter{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:7px}
+.catalog-tools .price-filter input{width:100%;min-width:0}
+.catalog-tools .wrist-fit-filter{display:flex;margin-top:14px}
+.catalog-tools .wrist-fit-filter>summary{width:100%;display:flex;justify-content:space-between}
+.catalog-tools .wrist-fit-popover{left:0;right:auto;width:100%}
+.catalog-tools .grid-view-controls{display:flex;flex-wrap:wrap}
+.catalog-main{min-width:0}
+.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px}
+.open-filters-button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 17px;border-radius:12px;background:var(--green);border-color:var(--green);color:var(--on);font-weight:700}
+.filter-icon{font-size:18px;line-height:1}
+.filter-button-arrow{opacity:.72}
+.catalog-toolbar-hint{font-size:12px;color:var(--mute)}
+.catalog-toolbar-hint b{color:var(--ink)}
+.catalog-main .results-count{display:none}
+.catalog-grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:32px 16px;min-width:0}
+.catalog-grid .card{min-width:0}
+.catalog-grid .card .main{padding:9px 12px}
+@media(max-width:760px){
+ .catalog-layout,.catalog-layout.filters-open{display:block}
+ .catalog-sidebar{position:fixed;z-index:150;left:0;top:0;bottom:0;width:min(340px,88vw);padding:22px 18px 30px;background:var(--bg);box-shadow:12px 0 35px rgba(0,0,0,.16);overflow-y:auto;overscroll-behavior:contain;opacity:1;visibility:visible;transform:translateX(-110%);pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+ .catalog-layout.filters-open .catalog-sidebar{transform:translateX(0);pointer-events:auto}
+ .catalog-layout.filters-open:before{content:"";position:fixed;z-index:140;inset:0;background:rgba(4,12,8,.48);backdrop-filter:blur(2px)}
+ .catalog-toolbar{margin:18px 0 14px}
+ .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px}
+ .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
+ .catalog-sidebar-close{position:sticky;top:0}
+}
+@media(prefers-reduced-motion:reduce){.catalog-layout,.catalog-sidebar{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -817,7 +860,7 @@ function Dial(){
 function App(){
   const [items,setItems]=useState(SNAP), [open,setOpen]=useState(null);
   const topRailRef=useRef(null);
-  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(true), [topCanScroll,setTopCanScroll]=useState(false), [menuOpen,setMenuOpen]=useState(false), [headerScrolled,setHeaderScrolled]=useState(false);
+  const [f,setF]=useState({q:"",brand:"",gender:"",sort:"",min:"",max:"",wrist:"",stock:true}), [limit,setLimit]=useState(24), [gridCols,setGridCols]=useState(2), [filtersOpen,setFiltersOpen]=useState(false), [topCanScroll,setTopCanScroll]=useState(false), [menuOpen,setMenuOpen]=useState(false), [headerScrolled,setHeaderScrolled]=useState(false);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}});
   const [showCart,setShowCart]=useState(false);
   useEffect(()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}},[cart]);
@@ -866,8 +909,10 @@ function App(){
     </div>
     {top.length>0&&<section className={"top-section"+(topCanScroll?" is-scrollable":" is-fitted")}><div className="top-rail-heading"><h2 className="title">Топ моделі</h2>{topCanScroll&&<div className="top-rail-controls"><button type="button" aria-label="Прокрутити вліво" onClick={()=>topRailRef.current?.scrollBy({left:-300,behavior:"smooth"})}>←</button><button type="button" aria-label="Прокрутити вправо" onClick={()=>topRailRef.current?.scrollBy({left:300,behavior:"smooth"})}>→</button></div>}</div><div className="top-viewport" ref={topRailRef}><div className="top-track">{top.map(p=>card(p,"-top"))}</div></div></section>}
     <h2 className="title" id="catalog">Каталог</h2>
-    <div className={"catalog-tools"+(filtersOpen?"":" filters-collapsed")}>
-      <button type="button" className="catalog-tools-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}><span>Фільтри та сортування</span><span>{filtersOpen?"Згорнути":"Розгорнути"} <span className="chevron">⌃</span></span></button>
+    <div className={"catalog-layout"+(filtersOpen?" filters-open":"")}>
+      <aside className="catalog-sidebar" aria-label="Фільтри каталогу">
+        <div className="catalog-sidebar-heading"><div><p className="eyebrow">VERDE WATCH</p><h2>Фільтри</h2></div><button type="button" className="catalog-sidebar-close" aria-label="Закрити фільтри" onClick={()=>setFiltersOpen(false)}>×</button></div>
+      <div className="catalog-tools">
       <div className="bar">
         <input type="search" placeholder="Пошук за моделлю, назвою або артикулом" aria-label="Пошук" value={f.q} onChange={e=>set("q",e.target.value)}/>
         <select aria-label="Бренд" value={f.brand} onChange={e=>set("brand",e.target.value)}>{options("Усі бренди",items.map(p=>p.brand))}</select>
@@ -899,12 +944,17 @@ function App(){
         <button type="button" className={gridCols===2?"active":""} aria-pressed={gridCols===2} onClick={()=>setGridCols(2)}>2 в ряд</button>
         <button type="button" className={gridCols===1?"active":""} aria-pressed={gridCols===1} onClick={()=>setGridCols(1)}>1 в ряд</button>
       </div>
+      </div>
+      </aside>
+      <div className="catalog-main">
+        <div className="catalog-toolbar"><button type="button" className="open-filters-button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}><span className="filter-icon">☷</span> Фільтри <span className="filter-button-arrow">{filtersOpen?"←":"→"}</span></button><span className="catalog-toolbar-hint">Знайдено: <b>{list.length}</b> моделей</span></div>
+        <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
+        <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
+        {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
+        {!list.length&&f.wrist&&<p className="wrist-fit-note">У фіді постачальника точний діаметр корпусу зазначений лише для {items.filter(p=>caseDiameter(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&p.available).length}. Інші моделі не додаємо до підбору без підтвердженого розміру.</p>}
+        {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
+      </div>
     </div>
-    <p className="mute results-count">Знайдено: <b>{list.length}</b> моделей</p>
-    <div className={"grid catalog-grid grid-cols-"+gridCols}>{list.slice(0,limit).map(card)}</div>
-    {!list.length&&<p>Нічого не знайдено. Змініть пошук або фільтри.</p>}
-    {!list.length&&f.wrist&&<p className="wrist-fit-note">У фіді постачальника точний діаметр корпусу зазначений лише для {items.filter(p=>caseDiameter(p)!==null).length} моделей; у наявності серед них: {items.filter(p=>caseDiameter(p)!==null&&p.available).length}. Інші моделі не додаємо до підбору без підтвердженого розміру.</p>}
-    {list.length>limit&&<button className="more" onClick={()=>setLimit(limit+24)}>Показати ще</button>}
     <section><h2 className="title">Що варто знати про годинник</h2><div className="info">
       <div><b>Кварцовий механізм</b>Працює від батарейки, точний і не потребує заводу.</div>
       <div><b>Механічний механізм</b>Працює без батарейки, енергію дає пружина.</div>
