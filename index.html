@@ -687,15 +687,18 @@ function parse(text){
   });
 }
 const param=(p,k)=>p.params.find(x=>x[0]===k)?.[1];
-// Підбір за зап'ястям використовує лише точний діаметр із характеристик XML.
+// Для підбору беремо точний розмір корпусу з XML:
+// спочатку діаметр корпусу, якщо його немає — ширину без заводної голівки.
 const wristRanges={"15-16":[34,38],"16-17":[36,40],"17-18":[38,42],"18-19":[40,44]};
 const caseDiameter=p=>{
-  const entry=p.params.find(([name])=>/діаметр|diameter/i.test(name||""));
+  const params=p.params||[];
+  const entry=params.find(([name])=>/^(діаметр корпусу|diameter(?: of)? (?:the )?case)/i.test(String(name||"").trim()))
+    ||params.find(([name])=>/^ширина без заводної голівки/i.test(String(name||"").trim()));
   if(!entry)return null;
   const value=String(entry[1]||"").trim().replace(",",".");
   if(!/^\d+(?:\.\d+)?\s*(?:мм|mm)?$/i.test(value))return null;
   const n=Number.parseFloat(value);
-  return Number.isFinite(n)?n:null;
+  return Number.isFinite(n)&&n>0?n:null;
 };
 const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
@@ -882,7 +885,7 @@ function App(){
           <option value="17-18">17–18 см · корпус 38–42 мм</option>
           <option value="18-19">18–19 см · корпус 40–44 мм</option>
         </select>
-        {f.wrist&&<span className="wrist-fit-note">Показані лише моделі з указаним у характеристиках діаметром корпусу в цьому діапазоні.</span>}
+        {f.wrist&&<span className="wrist-fit-note">Показані моделі з точним діаметром корпусу або шириною без заводної голівки в цьому діапазоні.</span>}
       </div>
       <div className="grid-view-controls" role="group" aria-label="Кількість годинників у ряд">
         <span>Вигляд каталогу</span>
