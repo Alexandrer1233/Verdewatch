@@ -596,6 +596,15 @@ footer a{color:var(--green);font-weight:700}
 .catalog-tools.filters-collapsed .catalog-tools-toggle{
   padding-bottom:8px!important;
 }
+/* Collapse filters on every screen size, not only mobile */
+.catalog-tools.filters-collapsed .bar,
+.catalog-tools.filters-collapsed .filter-row,
+.catalog-tools.filters-collapsed .grid-view-controls{
+  display:none!important;
+}
+.catalog-tools.filters-collapsed{
+  padding-bottom:12px;
+}
 @media(max-width:760px){
   .catalog-tools{top:66px!important;margin-top:8px!important}
   .catalog-tools-toggle{min-height:36px}
