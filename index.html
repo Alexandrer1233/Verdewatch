@@ -1044,9 +1044,10 @@ function parse(text){
   });
 }
 const param=(p,k)=>p.params.find(x=>x[0]===k)?.[1];
-// Для підбору беремо точний розмір корпусу з XML:
-// спочатку діаметр корпусу, якщо його немає — ширину без заводної голівки.
-const wristRanges={"15-16":[34,38],"16-17":[36,40],"17-18":[38,42],"18-19":[40,44]};
+// Тестові рекомендовані діапазони діаметра корпусу за обхватом зап’ястя.
+// Це орієнтир для первинного підбору, а не точна гарантія посадки:
+// без lug-to-lug та ширини верхньої площини зап’ястя оцінка приблизна.
+const wristRanges={"15-16":[36,37],"16-17":[37,39],"17-18":[38,41],"18-19":[40,43]};
 const caseDiameter=p=>{
   const params=p.params||[];
   const entry=params.find(([name])=>/^(діаметр корпусу|diameter(?: of)? (?:the )?case)/i.test(String(name||"").trim()))
@@ -1241,12 +1242,12 @@ function App(){
           <label htmlFor="wrist-size">Обхват зап’ястя</label>
           <select id="wrist-size" aria-label="Обхват зап’ястя" value={f.wrist} onChange={e=>set("wrist",e.target.value)}>
             <option value="">Оберіть розмір</option>
-            <option value="15-16">15–16 см · корпус 34–38 мм</option>
-            <option value="16-17">16–17 см · корпус 36–40 мм</option>
-            <option value="17-18">17–18 см · корпус 38–42 мм</option>
-            <option value="18-19">18–19 см · корпус 40–44 мм</option>
+            <option value="15-16">15–16 см · рекомендовано 36–37 мм</option>
+            <option value="16-17">16–17 см · рекомендовано 37–39 мм</option>
+            <option value="17-18">17–18 см · рекомендовано 38–41 мм</option>
+            <option value="18-19">18–19 см · рекомендовано 40–43 мм</option>
           </select>
-          {f.wrist&&<span className="wrist-fit-note">Підбір за точними розмірами з характеристик годинника.</span>}
+          {f.wrist&&<span className="wrist-fit-note">Показуємо моделі з рекомендованим діаметром корпусу. Це орієнтир: посадка також залежить від форми корпусу та довжини від вушка до вушка.</span>}
         </div>
       </details>
       <div className="grid-view-controls" role="group" aria-label="Кількість годинників у ряд">
