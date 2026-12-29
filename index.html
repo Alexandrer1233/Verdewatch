@@ -657,7 +657,6 @@ footer a{color:var(--green);font-weight:700}
  .catalog-layout.filters-open .catalog-sidebar{width:min(340px,88vw);transform:translateX(0);pointer-events:auto}
  .catalog-tools .wrist-fit-filter{flex-direction:column}
  .catalog-tools .wrist-fit-popover{position:static;display:grid;width:100%;margin-top:8px;box-shadow:none;background:transparent}
- .filters-backdrop{position:fixed;z-index:140;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(4,12,8,.48);backdrop-filter:blur(2px)}
  .catalog-toolbar{margin:18px 0 14px}
  .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px}
  .catalog-grid.grid-cols-1{grid-template-columns:minmax(0,1fr)}
@@ -836,20 +835,6 @@ footer a{color:var(--green);font-weight:700}
     gap:8px!important;
     width:100%!important;
     margin:16px 0 8px!important;
-  }
-  .filters-backdrop{
-    position:fixed!important;
-    z-index:140!important;
-    inset:0!important;
-    display:block!important;
-    width:100vw!important;
-    height:100dvh!important;
-    margin:0!important;
-    padding:0!important;
-    border:0!important;
-    border-radius:0!important;
-    background:rgba(4,12,8,.52)!important;
-    backdrop-filter:blur(2px);
   }
 }
 @media(prefers-reduced-motion:reduce){
@@ -1219,7 +1204,6 @@ function App(){
     {top.length>0&&<section className={"top-section"+(topCanScroll?" is-scrollable":" is-fitted")}><div className="top-rail-heading"><h2 className="title">Топ моделі</h2>{topCanScroll&&<div className="top-rail-controls"><button type="button" aria-label="Прокрутити вліво" onClick={()=>topRailRef.current?.scrollBy({left:-300,behavior:"smooth"})}>←</button><button type="button" aria-label="Прокрутити вправо" onClick={()=>topRailRef.current?.scrollBy({left:300,behavior:"smooth"})}>→</button></div>}</div><div className="top-viewport" ref={topRailRef}><div className="top-track">{top.map(p=>card(p,"-top"))}</div></div></section>}
     <h2 className="title" id="catalog">Каталог</h2>
     <div className={"catalog-layout"+(filtersOpen?" filters-open":"")}>
-      {filtersOpen&&<button type="button" className="filters-backdrop" aria-label="Закрити фільтри" onClick={()=>setFiltersOpen(false)}/>}
       <aside className="catalog-sidebar" aria-label="Фільтри каталогу">
         <div className="catalog-sidebar-heading"><div><p className="eyebrow">VERDE WATCH</p><h2>Фільтри</h2></div><button type="button" className="catalog-sidebar-close" aria-label="Закрити фільтри" onClick={()=>setFiltersOpen(false)}>×</button></div>
       <div className="catalog-tools">
@@ -1290,3 +1274,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </body>
 </html>
 
+
+
+/* Desktop: remove the catalog grid-density controls from the filter panel. */
+@media (min-width:761px){
+  .catalog-sidebar .grid-view-controls{display:none!important}
+}
